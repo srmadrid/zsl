@@ -1,13 +1,12 @@
-const std = @import("std");
-
 const options = @import("options");
 
-const int = @import("../../../int.zig");
-const linalg = @import("../../../linalg.zig");
-const matrix = @import("../../../matrix.zig");
 const meta = @import("../../../meta.zig");
-const numeric = @import("../../../numeric.zig");
 const thread = @import("../../../thread.zig");
+
+const numeric = @import("../../../numeric.zig");
+const matrix = @import("../../../matrix.zig");
+
+const linalg = @import("../../../linalg.zig");
 
 /// Computes a matrix-vector product with a general matrix defined as:
 ///
@@ -113,7 +112,7 @@ pub fn gemv(
     const noconj = transa == .no_trans or transa == .trans;
     const leny = if (notrans) eff_m else eff_n;
 
-    if (lda < int.max(1, eff_m) or incx == 0 or incy == 0)
+    if (lda < numeric.max(1, eff_m) or incx == 0 or incy == 0)
         return linalg.blas.Error.InvalidArgument;
 
     // Quick return if possible.
@@ -239,7 +238,7 @@ pub fn gemvParallel(
     const noconj = transa == .no_trans or transa == .trans;
     const leny = if (notrans) eff_m else eff_n;
 
-    if (lda < int.max(1, eff_m) or incx == 0 or incy == 0)
+    if (lda < numeric.max(1, eff_m) or incx == 0 or incy == 0)
         return linalg.blas.Error.InvalidArgument;
 
     // Quick return if possible.
@@ -330,13 +329,13 @@ fn k_gemv(transa: linalg.blas.Transpose, m: usize, n: usize, alpha: anytype, a: 
 
     if (transa == .no_trans or transa == .conj_no_trans) {
         // Form `y = αA x + y` or `y = αA̅ x + y`.
-        const unroll = 2 * (std.simd.suggestVectorLength(numeric.Fma(numeric.Mul(Al, X), A, Y)) orelse 2);
-        comptime var tile_size = int.max(1, ((3 * options.l1_size) / 4) / (@sizeOf(Y) + @sizeOf(A)));
-        tile_size = comptime int.max(1, tile_size -| (tile_size % unroll));
+        const unroll = 2 * (meta.suggestVectorLength(numeric.Fma(numeric.Mul(Al, X), A, Y)) orelse 2);
+        comptime var tile_size = numeric.max(1, ((3 * options.l1_size) / 4) / (@sizeOf(Y) + @sizeOf(A)));
+        tile_size = comptime numeric.max(1, tile_size -| (tile_size % unroll));
 
         var tile_i: usize = 0;
         while (tile_i < m) : (tile_i += tile_size) {
-            const b_len = int.min(tile_size, m - tile_i);
+            const b_len = numeric.min(tile_size, m - tile_i);
             var local_y: [tile_size]Y = undefined;
 
             const py = if (incy == 1)
@@ -366,7 +365,7 @@ fn k_gemv(transa: linalg.blas.Transpose, m: usize, n: usize, alpha: anytype, a: 
                 );
 
                 var i: usize = 0;
-                while (i < (b_len / unroll) * unroll) : (i += unroll) {
+                while (i + unroll <= b_len) : (i += unroll) {
                     inline for (0..unroll) |u| {
                         // py[i + u] += temp * a[tile_i + i + u + j * lda]
                         numeric.fmaInto(
@@ -412,13 +411,13 @@ fn k_gemv(transa: linalg.blas.Transpose, m: usize, n: usize, alpha: anytype, a: 
         }
     } else {
         // Form `y = αAᵀ x + y` or `y = αAᴴ x + y`.
-        const unroll = 2 * (std.simd.suggestVectorLength(meta.Accumulator(numeric.Mul(A, X))) orelse 2);
-        comptime var tile_size = int.max(1, ((3 * options.l1_size) / 4) / (@sizeOf(X) + @sizeOf(A)));
+        const unroll = 2 * (meta.suggestVectorLength(meta.Accumulator(numeric.Mul(A, X))) orelse 2);
+        comptime var tile_size = numeric.max(1, ((3 * options.l1_size) / 4) / (@sizeOf(X) + @sizeOf(A)));
         tile_size -|= tile_size % unroll;
 
         var tile_i: usize = 0;
         while (tile_i < m) : (tile_i += tile_size) {
-            const b_len = int.min(tile_size, m - tile_i);
+            const b_len = numeric.min(tile_size, m - tile_i);
             var local_x: [tile_size]X = undefined;
 
             const px = if (incx == 1)
@@ -446,7 +445,7 @@ fn k_gemv(transa: linalg.blas.Transpose, m: usize, n: usize, alpha: anytype, a: 
                 var sums: [unroll]meta.Accumulator(numeric.Mul(A, X)) = @splat(numeric.cast(meta.Accumulator(numeric.Mul(A, X)), 0));
 
                 var i: usize = 0;
-                while (i < (b_len / unroll) * unroll) : (i += unroll) {
+                while (i + unroll <= b_len) : (i += unroll) {
                     inline for (0..unroll) |u| {
                         // sums[u] += a[tile_i + i + u + j * lda] * px[i + u]
                         numeric.fmaInto(

@@ -1,10 +1,10 @@
-const std = @import("std");
-
-const int = @import("../../../int.zig");
-const linalg = @import("../../../linalg.zig");
-const matrix = @import("../../../matrix.zig");
 const meta = @import("../../../meta.zig");
+
 const numeric = @import("../../../numeric.zig");
+const matrix = @import("../../../matrix.zig");
+
+const linalg = @import("../../../linalg.zig");
+
 const utils = @import("../utils.zig");
 
 /// Performs a series of row interchanges on a general matrix, defined as:
@@ -63,7 +63,7 @@ pub fn laswp(
     comptime if (!meta.isManyItemPointer(A) or meta.isConstPointer(A) or !meta.isNumeric(meta.Child(A)))
         @compileError("zsl.linalg.lapack.getrf2: a must be a mutable many-item pointer to numerics, got \n\ta: " ++ @typeName(A) ++ "\n");
 
-    if ((layout == .row_major and lda < int.max(1, n)) or inci == 0)
+    if ((layout == .row_major and lda < numeric.max(1, n)) or inci == 0)
         return linalg.lapack.Error.InvalidArgument;
 
     if (k0 >= k1 or n == 0)
@@ -84,7 +84,7 @@ fn k_laswp(
 ) !void {
     const A: type = meta.Child(@TypeOf(a));
 
-    const unroll = 2 * (std.simd.suggestVectorLength(A) orelse 2);
+    const unroll = 2 * (meta.suggestVectorLength(A) orelse 2);
 
     const ii0: isize = if (inci < 0)
         numeric.cast(isize, k0) - (numeric.cast(isize, k1 - k0 - 1) * inci)
@@ -95,7 +95,7 @@ fn k_laswp(
     const inc: isize = if (inci < 0) -1 else 1;
 
     var j: usize = 0;
-    while (j < (n / unroll) * unroll) : (j += unroll) {
+    while (j + unroll <= n) : (j += unroll) {
         var ii: isize = ii0;
         var i: isize = I0;
         while (i != I1) {

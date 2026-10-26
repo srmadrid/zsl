@@ -2,13 +2,11 @@ const std = @import("std");
 
 const meta = @import("../../meta.zig");
 
-const int = @import("../../int.zig");
-
 const numeric = @import("../../numeric.zig");
 const matrix = @import("../../matrix.zig");
 
-const matops = @import("../ops.zig");
-const matutils = @import("../utils.zig");
+const ops = @import("../ops.zig");
+const utils = @import("../utils.zig");
 
 pub fn Apply2(comptime X: type, comptime Y: type, comptime op: anytype) type {
     const Op = @TypeOf(op);
@@ -16,7 +14,7 @@ pub fn Apply2(comptime X: type, comptime Y: type, comptime op: anytype) type {
 
     comptime if ((!meta.isMatrix(X) and !meta.isNumeric(X)) or (!meta.isMatrix(Y) and !meta.isNumeric(Y)) or
         (!meta.isMatrix(X) and !meta.isMatrix(Y)) or
-        opinfo != .@"fn" or opinfo.@"fn".params.len != 2)
+        opinfo != .@"fn" or opinfo.@"fn".param_types.len != 2)
         @compileError("zsl.matrix.Apply2: at least one of X or Y must be a matrix type, the other must be a matrix or a numeric type, and op must be a function of two arguments, got\n\tX = " ++
             @typeName(X) ++ "\n\tY = " ++ @typeName(Y) ++ "\n\tOp = " ++ @typeName(Op) ++ "\n");
 
@@ -324,11 +322,11 @@ pub fn Apply2(comptime X: type, comptime Y: type, comptime op: anytype) type {
 /// ## Errors
 /// * `matrix.Error.DimensionMismatch`: If the two matrices do not have the same
 ///   dimensions. Can only happen if both operands are matrices.
-pub fn apply2(x: anytype, y: anytype, comptime op: anytype) !matops.Apply2(@TypeOf(x), @TypeOf(y), op) {
+pub fn apply2(x: anytype, y: anytype, comptime op: anytype) !ops.Apply2(@TypeOf(x), @TypeOf(y), op) {
     const X: type = @TypeOf(x);
     const Y: type = @TypeOf(y);
     const Op: type = @TypeOf(op);
-    const R: type = matops.Apply2(X, Y, op);
+    const R: type = ops.Apply2(X, Y, op);
 
     if (comptime meta.isDenseMatrix(R) or meta.isSparseMatrix(R))
         @compileError("zsl.matrix.apply2: the result cannot be a heap-allocated matrix type, i.e., at least one input must be a static matrix, got\n\tx: " ++
@@ -348,7 +346,7 @@ pub fn apply2(x: anytype, y: anytype, comptime op: anytype) !matops.Apply2(@Type
 
     var result = R.init;
 
-    matops.apply2IntoUnchecked(
+    ops.apply2IntoUnchecked(
         &result,
         x,
         y,
@@ -388,11 +386,11 @@ pub fn apply2(x: anytype, y: anytype, comptime op: anytype) !matops.Apply2(@Type
 ///
 /// ## Returns
 /// `matrix.Apply2(@TypeOf(x), @TypeOf(y), op)`: The result of the operation.
-pub fn apply2Unchecked(x: anytype, y: anytype, comptime op: anytype) matops.Apply2(@TypeOf(x), @TypeOf(y), op) {
+pub fn apply2Unchecked(x: anytype, y: anytype, comptime op: anytype) ops.Apply2(@TypeOf(x), @TypeOf(y), op) {
     const X: type = @TypeOf(x);
     const Y: type = @TypeOf(y);
     const Op: type = @TypeOf(op);
-    const R: type = matops.Apply2(X, Y, op);
+    const R: type = ops.Apply2(X, Y, op);
 
     if (comptime meta.isDenseMatrix(R) or meta.isSparseMatrix(R))
         @compileError("zsl.matrix.apply2: the result cannot be a heap-allocated matrix type, i.e., at least one input must be a static matrix, got\n\tx: " ++
@@ -400,7 +398,7 @@ pub fn apply2Unchecked(x: anytype, y: anytype, comptime op: anytype) matops.Appl
 
     var result = R.init;
 
-    matops.apply2IntoUnchecked(
+    ops.apply2IntoUnchecked(
         &result,
         x,
         y,
@@ -451,10 +449,10 @@ pub fn apply2Unchecked(x: anytype, y: anytype, comptime op: anytype) matops.Appl
 /// * `std.mem.Allocator.Error.OutOfMemory`: If memory allocation fails.
 /// * `matrix.Error.DimensionMismatch`: If the two matrices do not have the same
 ///   dimensions. Can only happen if both operands are matrices.
-pub fn apply2Alloc(allocator: std.mem.Allocator, x: anytype, y: anytype, comptime op: anytype) !matops.Apply2(@TypeOf(x), @TypeOf(y), op) {
+pub fn apply2Alloc(allocator: std.mem.Allocator, x: anytype, y: anytype, comptime op: anytype) !ops.Apply2(@TypeOf(x), @TypeOf(y), op) {
     const X: type = @TypeOf(x);
     const Y: type = @TypeOf(y);
-    const R: type = matops.Apply2(X, Y, op);
+    const R: type = ops.Apply2(X, Y, op);
 
     const x_rows_optional: ?usize = if (comptime meta.isMatrix(X)) (if (comptime meta.isStaticMatrix(X)) X.rows else x.rows) else null;
     const x_cols_optional: ?usize = if (comptime meta.isMatrix(X)) (if (comptime meta.isStaticMatrix(X)) X.cols else x.cols) else null;
@@ -484,7 +482,7 @@ pub fn apply2Alloc(allocator: std.mem.Allocator, x: anytype, y: anytype, comptim
         .numeric => unreachable,
     };
 
-    matops.apply2IntoUnchecked(
+    ops.apply2IntoUnchecked(
         &result,
         x,
         y,
@@ -543,7 +541,7 @@ pub fn apply2Into(o: anytype, x: anytype, y: anytype, comptime opInto: anytype) 
     comptime if (!meta.isPointer(O) or meta.isConstPointer(O) or !meta.isMatrix(meta.Child(O)) or
         (!meta.isMatrix(X) and !meta.isNumeric(X)) or (!meta.isMatrix(Y) and !meta.isNumeric(Y)) or
         (!meta.isMatrix(X) and !meta.isMatrix(Y)) or
-        opinfo != .@"fn" or opinfo.@"fn".params.len != 3)
+        opinfo != .@"fn" or opinfo.@"fn".param_types.len != 3)
         @compileError("zsl.matrix.apply2Into: o must be a mutable one-itme pointer to a matrix, at least one of x or y must be a matrix, the other must be a matrix or a numeric, and opInto must be a function of three arguments, got\n\to: " ++
             @typeName(O) ++ "\n\tx: " ++ @typeName(X) ++ "\n\ty: " ++ @typeName(Y) ++ "\n\topInto: " ++ @typeName(OpInto) ++ "\n");
 
@@ -639,7 +637,7 @@ pub fn apply2IntoUnchecked(o: anytype, x: anytype, y: anytype, comptime opInto: 
     comptime if (!meta.isPointer(O) or meta.isConstPointer(O) or !meta.isMatrix(meta.Child(O)) or
         (!meta.isMatrix(X) and !meta.isNumeric(X)) or (!meta.isMatrix(Y) and !meta.isNumeric(Y)) or
         (!meta.isMatrix(X) and !meta.isMatrix(Y)) or
-        opinfo != .@"fn" or opinfo.@"fn".params.len != 3)
+        opinfo != .@"fn" or opinfo.@"fn".param_types.len != 3)
         @compileError("zsl.matrix.apply2Into: o must be a mutable one-itme pointer to a matrix, at least one of x or y must be a matrix, the other must be a matrix or a numeric, and opInto must be a function of three arguments, got\n\to: " ++
             @typeName(O) ++ "\n\tx: " ++ @typeName(X) ++ "\n\ty: " ++ @typeName(Y) ++ "\n\topInto: " ++ @typeName(Op) ++ "\n");
 
@@ -3771,7 +3769,7 @@ pub fn apply2IntoUnchecked(o: anytype, x: anytype, y: anytype, comptime opInto: 
 /// bounded by the target output dimensions.
 fn trivialCount(t: anytype, o_rows: usize, o_cols: usize) usize {
     return switch (comptime meta.matrixType(@TypeOf(t))) {
-        .diagonal_static, .diagonal_sparse => int.min(o_rows, o_cols),
+        .diagonal_static, .diagonal_sparse => numeric.min(o_rows, o_cols),
         .permutation_static, .permutation_sparse => o_rows,
         else => unreachable,
     };
@@ -3782,9 +3780,9 @@ fn trivialCount(t: anytype, o_rows: usize, o_cols: usize) usize {
 fn ownCount(comptime O: type, o_rows: usize, o_cols: usize, m: anytype) usize {
     const M = @TypeOf(m);
 
-    if (comptime !matutils.needsMirror(O, M)) {
+    if (comptime !utils.needsMirror(O, M)) {
         var total: usize = m.nnz;
-        if (matutils.hasImplicitDiag(M)) total += int.min(o_rows, o_cols);
+        if (utils.hasImplicitDiag(M)) total += numeric.min(o_rows, o_cols);
         return total;
     }
 
@@ -3809,7 +3807,7 @@ fn ownCount(comptime O: type, o_rows: usize, o_cols: usize, m: anytype) usize {
 /// Calculates the effective non-zero contribution of a single matrix operand
 /// when projected into the target output structure `O`.
 fn singleOperandCount(comptime O: type, o_rows: usize, o_cols: usize, m: anytype) usize {
-    if (comptime matutils.isCompressed(@TypeOf(m)))
+    if (comptime utils.isCompressed(@TypeOf(m)))
         return ownCount(O, o_rows, o_cols, m);
 
     return trivialCount(m, o_rows, o_cols);
@@ -3867,14 +3865,14 @@ fn mergeCount(o_rows: usize, o_cols: usize, x: anytype, y: anytype) usize {
             .idx = x.idx,
             .p = x.ptr[line],
             .end = x.ptr[line + 1],
-            .diag = if (comptime matutils.hasImplicitDiag(X)) (if (line < other_dim) line else null) else null,
+            .diag = if (comptime utils.hasImplicitDiag(X)) (if (line < other_dim) line else null) else null,
         };
 
         var cy = LineCursor{
             .idx = y.idx,
             .p = y.ptr[line],
             .end = y.ptr[line + 1],
-            .diag = if (comptime matutils.hasImplicitDiag(Y)) (if (line < other_dim) line else null) else null,
+            .diag = if (comptime utils.hasImplicitDiag(Y)) (if (line < other_dim) line else null) else null,
         };
 
         while (true) {
@@ -3906,10 +3904,10 @@ fn compressedTrivialCount(comptime O: type, o_rows: usize, o_cols: usize, c: any
     const row_major = comptime meta.layoutOf(C) == .row_major;
     const lines: usize = if (row_major) o_rows else o_cols;
     const other_dim: usize = if (row_major) o_cols else o_rows;
-    const c_diag = comptime matutils.hasImplicitDiag(C);
+    const c_diag = comptime utils.hasImplicitDiag(C);
 
     var own: usize = c.nnz;
-    if (c_diag) own += int.min(o_rows, o_cols);
+    if (c_diag) own += numeric.min(o_rows, o_cols);
     var inter: usize = 0;
 
     var line: usize = 0;
@@ -3920,14 +3918,14 @@ fn compressedTrivialCount(comptime O: type, o_rows: usize, o_cols: usize, c: any
             const other = c.idx[p];
             const row = if (row_major) line else other;
             const col = if (row_major) other else line;
-            if (matutils.hasNZ(t, row, col)) inter += 1;
-            if ((comptime matutils.needsMirror(O, C)) and row != col) {
+            if (utils.hasNZ(t, row, col)) inter += 1;
+            if ((comptime utils.needsMirror(O, C)) and row != col) {
                 own += 1;
-                if (matutils.hasNZ(t, col, row)) inter += 1;
+                if (utils.hasNZ(t, col, row)) inter += 1;
             }
         }
 
-        if (c_diag and line < other_dim and matutils.hasNZ(t, line, line)) inter += 1;
+        if (c_diag and line < other_dim and utils.hasNZ(t, line, line)) inter += 1;
     }
 
     return own + trivialCount(t, o_rows, o_cols) - inter;
@@ -3940,10 +3938,10 @@ fn trivialIntersect(o_rows: usize, o_cols: usize, small: anytype, big: anytype) 
     var inter: usize = 0;
     switch (comptime meta.matrixType(S)) {
         .diagonal_static, .diagonal_sparse => {
-            const n = int.min(o_rows, o_cols);
+            const n = numeric.min(o_rows, o_cols);
             var i: usize = 0;
             while (i < n) : (i += 1) {
-                if (matutils.hasNZ(big, i, i)) inter += 1;
+                if (utils.hasNZ(big, i, i)) inter += 1;
             }
         },
         .permutation_static, .permutation_sparse => {
@@ -3951,7 +3949,7 @@ fn trivialIntersect(o_rows: usize, o_cols: usize, small: anytype, big: anytype) 
             while (i < o_rows) : (i += 1) {
                 const row = if (S.direction == .forward) i else small.idx[i];
                 const col = if (S.direction == .forward) small.idx[i] else i;
-                if (matutils.hasNZ(big, row, col)) inter += 1;
+                if (utils.hasNZ(big, row, col)) inter += 1;
             }
         },
         else => unreachable,
@@ -3976,8 +3974,8 @@ fn visitCompressedPositions(comptime O: type, o_rows: usize, o_cols: usize, m: a
     const row_major = comptime meta.layoutOf(M) == .row_major;
     const lines: usize = if (row_major) o_rows else o_cols;
     const other_dim: usize = if (row_major) o_cols else o_rows;
-    const mirrored = comptime matutils.needsMirror(O, M);
-    const m_diag = comptime matutils.hasImplicitDiag(M);
+    const mirrored = comptime utils.needsMirror(O, M);
+    const m_diag = comptime utils.hasImplicitDiag(M);
 
     var line: usize = 0;
     while (line < lines) : (line += 1) {
@@ -4002,7 +4000,7 @@ fn intersectCompressed(comptime O: type, o_rows: usize, o_cols: usize, small: an
     var ctx = Ctx{ .big = big, .n = 0 };
     visitCompressedPositions(O, o_rows, o_cols, small, struct {
         fn cb(ctxp: *Ctx, row: usize, col: usize) void {
-            if (matutils.hasNZ(ctxp.big, row, col)) ctxp.n += 1;
+            if (utils.hasNZ(ctxp.big, row, col)) ctxp.n += 1;
         }
     }.cb, &ctx);
     return ctx.n;
@@ -4026,11 +4024,11 @@ fn apply2NNZ(comptime O: type, o_rows: usize, o_cols: usize, x: anytype, y: anyt
     if (comptime meta.isNumeric(X)) return singleOperandCount(O, o_rows, o_cols, y);
     if (comptime meta.isNumeric(Y)) return singleOperandCount(O, o_rows, o_cols, x);
 
-    const x_compressed = comptime matutils.isCompressed(X);
-    const y_compressed = comptime matutils.isCompressed(Y);
+    const x_compressed = comptime utils.isCompressed(X);
+    const y_compressed = comptime utils.isCompressed(Y);
 
     if (comptime x_compressed and y_compressed) {
-        if (comptime meta.layoutOf(X) == meta.layoutOf(Y) and !matutils.needsMirror(O, X) and !matutils.needsMirror(O, Y))
+        if (comptime meta.layoutOf(X) == meta.layoutOf(Y) and !utils.needsMirror(O, X) and !utils.needsMirror(O, Y))
             return mergeCount(o_rows, o_cols, x, y);
 
         return inclusionExclusionCount(O, o_rows, o_cols, x, y);

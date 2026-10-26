@@ -1,4 +1,7 @@
+const std = @import("std");
+
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
 pub fn Hypot(X: type, Y: type) type {
@@ -30,12 +33,12 @@ pub fn Hypot(X: type, Y: type) type {
     }
 
     switch (comptime meta.numericType(X)) {
-        .bool => switch (comptime meta.numericType(Y)) {
-            .bool => @compileError("zsl.numeric.Hypot: not defined for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ "."),
-            .int, .float, .dyadic, .complex => return numeric.Coerce(X, Y),
+        .bool, .int => switch (comptime meta.numericType(Y)) {
+            .bool, .int => @compileError("zsl.numeric.Hypot: not defined for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ "."),
+            .float, .dyadic, .complex => return numeric.Coerce(X, Y),
             .custom => unreachable,
         },
-        else => return numeric.Coerce(X, Y),
+        .float, .dyadic, .complex => return numeric.Coerce(X, Y),
         .custom => unreachable,
     }
 }
@@ -108,31 +111,31 @@ pub fn hypot(x: anytype, y: anytype) numeric.Hypot(@TypeOf(x), @TypeOf(y)) {
         .bool => switch (comptime meta.numericType(Y)) {
             .bool => unreachable,
             .int => unreachable,
-            .float => return @import("../float/hypot.zig").hypot(numeric.cast(R, x), numeric.cast(R, y)),
-            .dyadic => @compileError("zsl.numeric.pow: not implemented for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ " yet."),
-            .complex => @compileError("zsl.numeric.pow: not implemented for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ " yet."),
+            .float => return std.math.hypot(numeric.cast(R, x), numeric.cast(R, y)),
+            .dyadic => @compileError("zsl.numeric.hypot: not implemented for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ " yet."),
+            .complex => @compileError("zsl.numeric.hypot: not implemented for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ " yet."),
             .custom => unreachable,
         },
         .int => switch (comptime meta.numericType(Y)) {
             .bool, .int => unreachable,
-            .float => return @import("../float/hypot.zig").hypot(numeric.cast(R, x), numeric.cast(R, y)),
-            .dyadic => @compileError("zsl.numeric.pow: not implemented for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ " yet."),
-            .complex => @compileError("zsl.numeric.pow: not implemented for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ " yet."),
+            .float => return std.math.hypot(numeric.cast(R, x), numeric.cast(R, y)),
+            .dyadic => @compileError("zsl.numeric.hypot: not implemented for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ " yet."),
+            .complex => @compileError("zsl.numeric.hypot: not implemented for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ " yet."),
             .custom => unreachable,
         },
         .float => switch (comptime meta.numericType(Y)) {
-            .bool, .int, .float => return @import("../float/hypot.zig").hypot(numeric.cast(R, x), numeric.cast(R, y)),
-            .dyadic => @compileError("zsl.numeric.pow: not implemented for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ " yet."),
-            .complex => @compileError("zsl.numeric.pow: not implemented for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ " yet."),
+            .bool, .int, .float => return std.math.hypot(numeric.cast(R, x), numeric.cast(R, y)),
+            .dyadic => @compileError("zsl.numeric.hypot: not implemented for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ " yet."),
+            .complex => @compileError("zsl.numeric.hypot: not implemented for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ " yet."),
             .custom => unreachable,
         },
         .dyadic => switch (comptime meta.numericType(Y)) {
-            .bool, .int, .float, .dyadic => @compileError("zsl.numeric.pow: not implemented for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ " yet."),
-            .complex => @compileError("zsl.numeric.pow: not implemented for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ " yet."),
+            .bool, .int, .float, .dyadic => @compileError("zsl.numeric.hypot: not implemented for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ " yet."),
+            .complex => @compileError("zsl.numeric.hypot: not implemented for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ " yet."),
             .custom => unreachable,
         },
         .complex => switch (comptime meta.numericType(Y)) {
-            .bool, .int, .float, .dyadic, .complex => @compileError("zsl.numeric.pow: not implemented for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ " yet."),
+            .bool, .int, .float, .dyadic, .complex => @compileError("zsl.numeric.hypot: not implemented for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ " yet."),
             .custom => unreachable,
         },
         .custom => unreachable,

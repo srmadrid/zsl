@@ -1,4 +1,5 @@
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
 pub fn Re(X: type) type {
@@ -66,4 +67,57 @@ pub fn re(x: anytype) numeric.Re(@TypeOf(x)) {
             return Impl.re(x);
         },
     }
+}
+
+/// Performs computation of the real part of a numeric `x` into a numeric `o`.
+///
+/// ## Signature
+/// ```zig
+/// numeric.reInto(o: *O, x: X) void
+/// ```
+///
+/// ## Arguments
+/// * `o` (`anytype`): The output operand.
+/// * `x` (`anytype`): The numeric value to get the real part of.
+///
+/// ## Returns
+/// `void`
+///
+/// ## Custom type support
+/// This function supports custom numeric types via specific method
+/// implementations.
+///
+/// `O` or `X` should implement the required `reInto` method. The expected
+/// signature and behavior of `reInto` are as follows:
+/// * `fn reInto(*O, X) void`: Computes the real part of `x` and stores it in `o`.
+///
+/// If neither `O` nor `X` implement the required `reInto` method, the function
+/// will fall back to using `numeric.set` with the result of `numeric.re`,
+/// potentially resulting in a less efficient implementation. In this case, `O`
+/// and `X` must adhere to the requirements of these functions.
+pub fn reInto(o: anytype, x: anytype) void {
+    comptime var O: type = @TypeOf(o);
+    const X: type = @TypeOf(x);
+
+    comptime if (!meta.isPointer(O) or meta.isConstPointer(O) or
+        !meta.isNumeric(meta.Child(O)) or
+        !meta.isNumeric(X))
+        @compileError("zsl.numeric.reInto: o must be a mutable one-item pointer to a numeric, and x must be a numeric, got \n\to: " ++ @typeName(O) ++ "\n\tx: " ++ @typeName(X) ++ "\n");
+
+    O = meta.Child(O);
+
+    if (comptime meta.isCustomNumeric(O)) {
+        if (comptime meta.isCustomNumeric(X)) { // O and X both custom
+            if (comptime meta.anyHasMethod(&.{ O, X }, "reInto", fn (*O, X) void, &.{ *O, X })) |Impl|
+                return Impl.reInto(o, x);
+        } else { // only O custom
+            if (comptime meta.hasMethod(O, "reInto", fn (*O, X) void, &.{ *O, X }))
+                return O.reInto(o, x);
+        }
+    } else if (comptime meta.isCustomNumeric(X)) { // only X custom
+        if (comptime meta.hasMethod(X, "reInto", fn (*O, X) void, &.{ *O, X }))
+            return X.reInto(o, x);
+    }
+
+    return numeric.set(o, numeric.re(x));
 }

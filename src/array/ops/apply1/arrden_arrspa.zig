@@ -1,9 +1,8 @@
-const std = @import("std");
-
 const meta = @import("../../../meta.zig");
+
 const numeric = @import("../../../numeric.zig");
 
-const arrutils = @import("../../utils.zig");
+const utils = @import("../../utils.zig");
 
 pub fn apply1IntoUnchecked(o: anytype, x: anytype, comptime opInto: anytype) void {
     return switch (o.flags.noconj) {
@@ -59,7 +58,7 @@ fn fillZeroStrided(
     level: usize,
 ) void {
     if (level == o.ndim) {
-        const o_ptr = arrutils.getPtr(o.data, o_offset);
+        const o_ptr = utils.getPtr(o.data, o_offset);
 
         opInto(&o_ptr[0], zero_x);
 
@@ -98,7 +97,7 @@ fn scatterSparse(
 
             for (0..o.shape[dim]) |_| {
                 if (level == x.ndim - 1) {
-                    const o_ptr = arrutils.getPtr(o.data, curr_o);
+                    const o_ptr = utils.getPtr(o.data, curr_o);
 
                     opInto(&o_ptr[0], if (comptime noconj_o == noconj_x) x.data[i] else numeric.conj(x.data[i]));
                 } else {
@@ -111,7 +110,7 @@ fn scatterSparse(
             const curr_o = o_offset + numeric.cast(isize, x.idx[level][i]) * o.strides[dim];
 
             if (level == x.ndim - 1) {
-                const o_ptr = arrutils.getPtr(o.data, curr_o);
+                const o_ptr = utils.getPtr(o.data, curr_o);
 
                 opInto(&o_ptr[0], if (comptime noconj_o == noconj_x) x.data[i] else numeric.conj(x.data[i]));
             } else {

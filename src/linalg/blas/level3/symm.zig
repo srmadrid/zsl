@@ -1,13 +1,9 @@
-const std = @import("std");
-
-const options = @import("options");
-
-const int = @import("../../../int.zig");
-const linalg = @import("../../../linalg.zig");
-const matrix = @import("../../../matrix.zig");
 const meta = @import("../../../meta.zig");
+
 const numeric = @import("../../../numeric.zig");
-const thread = @import("../../../thread.zig");
+const matrix = @import("../../../matrix.zig");
+
+const linalg = @import("../../../linalg.zig");
 
 /// Computes a matrix-matrix product where one input matrix is symmetric defined
 /// as:
@@ -101,7 +97,7 @@ pub fn symm(
     const nrowa: usize = if (side == .left) m else n;
 
     if (layout == .col_major) {
-        if (lda < int.max(1, nrowa) or ldb < int.max(1, m) or ldc < int.max(1, m))
+        if (lda < numeric.max(1, nrowa) or ldb < numeric.max(1, m) or ldc < numeric.max(1, m))
             return linalg.blas.Error.InvalidArgument;
 
         // Quick return if possible.
@@ -119,7 +115,7 @@ pub fn symm(
 
         return k_symm(side, uplo, m, n, alpha, a, lda, b, ldb, beta, c, ldc);
     } else {
-        if (lda < int.max(1, nrowa) or ldb < int.max(1, n) or ldc < int.max(1, n))
+        if (lda < numeric.max(1, nrowa) or ldb < numeric.max(1, n) or ldc < numeric.max(1, n))
             return linalg.blas.Error.InvalidArgument;
 
         // Quick return if possible.

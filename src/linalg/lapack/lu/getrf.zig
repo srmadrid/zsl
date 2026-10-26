@@ -1,8 +1,10 @@
-const int = @import("../../../int.zig");
-const linalg = @import("../../../linalg.zig");
-const matrix = @import("../../../matrix.zig");
 const meta = @import("../../../meta.zig");
+
 const numeric = @import("../../../numeric.zig");
+const matrix = @import("../../../matrix.zig");
+
+const linalg = @import("../../../linalg.zig");
+
 const utils = @import("../utils.zig");
 
 /// Computes the LU factorization of a general matrix, defined as:
@@ -37,7 +39,7 @@ const utils = @import("../utils.zig");
 ///   `ipiv[i]`.
 ///
 /// ## Returns
-/// `usize`: `int.highest(usize)` if successful, or `i` if `uᵢᵢ` is exactly
+/// `usize`: `numeric.highest(usize)` if successful, or `i` if `uᵢᵢ` is exactly
 /// zero.
 ///
 /// ## Errors
@@ -56,7 +58,7 @@ pub fn getrf(
     comptime if (!meta.isManyItemPointer(A) or meta.isConstPointer(A) or !meta.isNumeric(meta.Child(A)))
         @compileError("zsl.linalg.lapack.getrf: a must be a mutable many-item pointer to numerics, got \n\ta: " ++ @typeName(A) ++ "\n");
 
-    if (lda < int.max(1, if (layout == .col_major) m else n))
+    if (lda < numeric.max(1, if (layout == .col_major) m else n))
         return linalg.lapack.Error.InvalidArgument;
 
     return k_getrf(layout, m, n, a, lda, ipiv);
@@ -70,7 +72,7 @@ fn k_getrf(
     lda: usize,
     ipiv: [*]usize,
 ) usize {
-    var info = int.highest(usize);
+    var info = numeric.highest(usize);
 
     // Quick return if possible.
     if (m == 0 or n == 0)
@@ -78,7 +80,7 @@ fn k_getrf(
 
     const nb = 64; // Adapt to cache size
 
-    if (nb <= 1 or nb >= int.min(m, n)) {
+    if (nb <= 1 or nb >= numeric.min(m, n)) {
         // Use unblocked code.
         info = linalg.lapack.getrf2(
             layout,
@@ -91,8 +93,8 @@ fn k_getrf(
     } else {
         // Use blocked code.
         var j: usize = 0;
-        while (j < int.min(m, n)) : (j += nb) {
-            const jb: usize = int.min(int.min(m, n) - j, nb);
+        while (j < numeric.min(m, n)) : (j += nb) {
+            const jb: usize = numeric.min(numeric.min(m, n) - j, nb);
 
             // Factor diagonal and subdiagonal blocks and test for exact singularity.
             const iinfo: usize = linalg.lapack.getrf2(
@@ -105,10 +107,10 @@ fn k_getrf(
             ) catch unreachable;
 
             // Adjust info and the pivot indices.
-            if (info == int.highest(usize) and iinfo != int.highest(usize))
+            if (info == numeric.highest(usize) and iinfo != numeric.highest(usize))
                 info = iinfo + j;
 
-            for (j..int.min(m, j + jb)) |i| {
+            for (j..numeric.min(m, j + jb)) |i| {
                 ipiv[i] += j;
             }
 

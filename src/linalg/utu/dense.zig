@@ -1,10 +1,10 @@
 const std = @import("std");
 
-const int = @import("../../int.zig");
-const linalg = @import("../../linalg.zig");
-const matrix = @import("../../matrix.zig");
 const meta = @import("../../meta.zig");
-const numeric = @import("../../numeric.zig");
+
+const matrix = @import("../../matrix.zig");
+
+const linalg = @import("../../linalg.zig");
 
 pub fn Dense(N: type, layout: matrix.Layout) type {
     if (!meta.isNumeric(N))

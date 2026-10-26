@@ -1,4 +1,7 @@
+const std = @import("std");
+
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
 pub fn Scale2(X: type) type {
@@ -53,7 +56,7 @@ pub fn scale2(x: anytype, n: isize) numeric.Scale2(@TypeOf(x)) {
     switch (comptime meta.numericType(X)) {
         .bool => unreachable,
         .int => return if (n >= 0) x << @intCast(n) else x >> @intCast(-n),
-        .float => return @import("scale2/float.zig").scale2(x, n),
+        .float => return std.math.scalbn(x, numeric.cast(i32, n)),
         .dyadic => @compileError("zsl.numeric.scale2: not implemented for " ++ @typeName(X) ++ " yet."),
         .complex => return .{
             .re = numeric.scale2(numeric.re(x), n),

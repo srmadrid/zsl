@@ -5,14 +5,14 @@ const meta = @import("../../meta.zig");
 const numeric = @import("../../numeric.zig");
 const matrix = @import("../../matrix.zig");
 
-const matops = @import("../ops.zig");
+const ops = @import("../ops.zig");
 
 pub fn Sub(comptime X: type, comptime Y: type) type {
     comptime if (!meta.isMatrix(X) or !meta.isMatrix(Y))
         @compileError("zsl.matrix.Sub: X and Y must be matrix types, got\n\tX = " ++
             @typeName(X) ++ "\n\tY = " ++ @typeName(Y) ++ "\n");
 
-    return matops.Apply2(X, Y, numeric.sub);
+    return ops.Apply2(X, Y, numeric.sub);
 }
 
 /// Performs subtraction between two matrices.
@@ -42,7 +42,7 @@ pub fn Sub(comptime X: type, comptime Y: type) type {
 /// * `matrix.Error.DimensionMismatch`: If the two matrices do not have the same
 ///   dimensions. Can only happen if both operands are matrices.
 pub fn sub(x: anytype, y: anytype) !matrix.Sub(@TypeOf(x), @TypeOf(y)) {
-    return matops.apply2(x, y, numeric.sub);
+    return ops.apply2(x, y, numeric.sub);
 }
 
 /// Performs subtraction between two matrices, without performing any dimension
@@ -68,7 +68,7 @@ pub fn sub(x: anytype, y: anytype) !matrix.Sub(@TypeOf(x), @TypeOf(y)) {
 /// ## Returns
 /// `matrix.Sub(@TypeOf(x), @TypeOf(y))`: The result of the subtraction.
 pub fn subUnchecked(x: anytype, y: anytype) matrix.Sub(@TypeOf(x), @TypeOf(y)) {
-    return matops.apply2Unchecked(x, y, numeric.sub);
+    return ops.apply2Unchecked(x, y, numeric.sub);
 }
 
 /// Performs subtraction between two matrices, dynamically allocating memory for
@@ -101,7 +101,7 @@ pub fn subUnchecked(x: anytype, y: anytype) matrix.Sub(@TypeOf(x), @TypeOf(y)) {
 /// * `matrix.Error.DimensionMismatch`: If the two matrices do not have the same
 ///   dimensions.
 pub fn subAlloc(allocator: std.mem.Allocator, x: anytype, y: anytype) !matrix.Sub(@TypeOf(x), @TypeOf(y)) {
-    return matops.apply2Alloc(allocator, x, y, numeric.sub);
+    return ops.apply2Alloc(allocator, x, y, numeric.sub);
 }
 
 /// Performs computation of the subtraction of two matrices `x` and `y` into a
@@ -139,7 +139,7 @@ pub fn subInto(o: anytype, x: anytype, y: anytype) !void {
         @compileError("zsl.matrix.subInto: x and y must be matrices, got\n\tx: " ++
             @typeName(X) ++ "\n\ty: " ++ @typeName(Y) ++ "\n");
 
-    return matops.apply2Into(o, x, y, numeric.subInto);
+    return ops.apply2Into(o, x, y, numeric.subInto);
 }
 
 /// Performs computation of the subtraction of two matrices `x` and `y` into a
@@ -170,5 +170,5 @@ pub fn subIntoUnchecked(o: anytype, x: anytype, y: anytype) void {
         @compileError("zsl.matrix.subIntoUnchecked: x and y must be matrices, got\n\tx: " ++
             @typeName(X) ++ "\n\ty: " ++ @typeName(Y) ++ "\n");
 
-    return matops.apply2IntoUnchecked(o, x, y, numeric.subInto);
+    return ops.apply2IntoUnchecked(o, x, y, numeric.subInto);
 }

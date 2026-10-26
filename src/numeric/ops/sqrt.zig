@@ -1,4 +1,5 @@
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
 pub fn Sqrt(X: type) type {
@@ -51,7 +52,7 @@ pub fn sqrt(x: anytype) numeric.Sqrt(@TypeOf(x)) {
     switch (comptime meta.numericType(X)) {
         .bool => unreachable,
         .int => unreachable,
-        .float => return @import("../float/sqrt.zig").sqrt(x),
+        .float => return @sqrt(x),
         .dyadic => return @import("sqrt/dyadic.zig").sqrt(x),
         .complex => return @import("sqrt/complex.zig").sqrt(x),
         .custom => {

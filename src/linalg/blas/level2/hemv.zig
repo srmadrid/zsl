@@ -1,12 +1,11 @@
-const std = @import("std");
-
 const options = @import("options");
 
-const int = @import("../../../int.zig");
-const linalg = @import("../../../linalg.zig");
-const matrix = @import("../../../matrix.zig");
 const meta = @import("../../../meta.zig");
+
 const numeric = @import("../../../numeric.zig");
+const matrix = @import("../../../matrix.zig");
+
+const linalg = @import("../../../linalg.zig");
 
 /// Computes a matrix-vector product with a Hermitian matrix defined as:
 ///
@@ -77,7 +76,7 @@ pub fn hemv(
     X = meta.Child(X);
     Y = meta.Child(Y);
 
-    if (lda < int.max(1, n) or incx == 0 or incy == 0)
+    if (lda < numeric.max(1, n) or incx == 0 or incy == 0)
         return linalg.blas.Error.InvalidArgument;
 
     const eff_uplo = if (layout == .col_major) uplo else uplo.invert();
@@ -116,16 +115,16 @@ fn k_hemv(uplo: matrix.Uplo, n: usize, alpha: anytype, a: anytype, lda: usize, x
 
     if (uplo == .upper) {
         // Form `y` when upper triangle of `A` is stored.
-        const unroll = 2 * int.min(
-            std.simd.suggestVectorLength(numeric.Fma(numeric.Mul(Al, X), A, Y)) orelse 2,
-            std.simd.suggestVectorLength(meta.Accumulator(numeric.Mul(if (comptime noconj) A else numeric.Conj(A), X))) orelse 2,
+        const unroll = 2 * numeric.min(
+            meta.suggestVectorLength(numeric.Fma(numeric.Mul(Al, X), A, Y)) orelse 2,
+            meta.suggestVectorLength(meta.Accumulator(numeric.Mul(if (comptime noconj) A else numeric.Conj(A), X))) orelse 2,
         );
-        comptime var tile_size = int.max(1, ((3 * options.l1_size) / 4) / (@sizeOf(X) + @sizeOf(Y) + @sizeOf(A)));
-        tile_size = comptime int.max(1, tile_size -| (tile_size % unroll));
+        comptime var tile_size = numeric.max(1, ((3 * options.l1_size) / 4) / (@sizeOf(X) + @sizeOf(Y) + @sizeOf(A)));
+        tile_size = comptime numeric.max(1, tile_size -| (tile_size % unroll));
 
         var tile_i: usize = 0;
         while (tile_i < n) : (tile_i += tile_size) {
-            const b_len = int.min(tile_size, n - tile_i);
+            const b_len = numeric.min(tile_size, n - tile_i);
             var local_x: [tile_size]X = undefined;
             var local_y: [tile_size]Y = undefined;
 
@@ -176,7 +175,7 @@ fn k_hemv(uplo: matrix.Uplo, n: usize, alpha: anytype, a: anytype, lda: usize, x
                     var sums: [unroll]meta.Accumulator(numeric.Mul(if (noconj) A else numeric.Conj(A), X)) = @splat(numeric.cast(meta.Accumulator(numeric.Mul(if (comptime noconj) A else numeric.Conj(A), X)), 0));
 
                     var i: usize = 0;
-                    while (i < ((j - tile_i) / unroll) * unroll) : (i += unroll) {
+                    while (i + unroll <= j - tile_i) : (i += unroll) {
                         inline for (0..unroll) |u| {
                             // py[i + u] += temp1 * a[tile_i + i + u + j * lda]
                             numeric.fmaInto(
@@ -332,16 +331,16 @@ fn k_hemv(uplo: matrix.Uplo, n: usize, alpha: anytype, a: anytype, lda: usize, x
         }
     } else {
         // Form `y` when lower triangle of `A` is stored.
-        const unroll = 2 * int.min(
-            std.simd.suggestVectorLength(numeric.Fma(numeric.Mul(Al, X), A, Y)) orelse 2,
-            std.simd.suggestVectorLength(meta.Accumulator(numeric.Mul(if (comptime noconj) A else numeric.Conj(A), X))) orelse 2,
+        const unroll = 2 * numeric.min(
+            meta.suggestVectorLength(numeric.Fma(numeric.Mul(Al, X), A, Y)) orelse 2,
+            meta.suggestVectorLength(meta.Accumulator(numeric.Mul(if (comptime noconj) A else numeric.Conj(A), X))) orelse 2,
         );
-        comptime var tile_size = int.max(1, ((3 * options.l1_size) / 4) / (@sizeOf(X) + @sizeOf(Y) + @sizeOf(A)));
-        tile_size = comptime int.max(1, tile_size -| (tile_size % unroll));
+        comptime var tile_size = numeric.max(1, ((3 * options.l1_size) / 4) / (@sizeOf(X) + @sizeOf(Y) + @sizeOf(A)));
+        tile_size = comptime numeric.max(1, tile_size -| (tile_size % unroll));
 
         var tile_i: usize = 0;
         while (tile_i < n) : (tile_i += tile_size) {
-            const b_len = int.min(tile_size, n - tile_i);
+            const b_len = numeric.min(tile_size, n - tile_i);
             var local_x: [tile_size]X = undefined;
             var local_y: [tile_size]Y = undefined;
 
@@ -427,7 +426,7 @@ fn k_hemv(uplo: matrix.Uplo, n: usize, alpha: anytype, a: anytype, lda: usize, x
                         );
                     }
 
-                    while (i < (b_len / unroll) * unroll) : (i += unroll) {
+                    while (i + unroll <= b_len) : (i += unroll) {
                         inline for (0..unroll) |u| {
                             // py[i + u] += temp1 * a[tile_i + i + u + j * lda]
                             numeric.fmaInto(
@@ -500,7 +499,7 @@ fn k_hemv(uplo: matrix.Uplo, n: usize, alpha: anytype, a: anytype, lda: usize, x
                     var sums: [unroll]meta.Accumulator(numeric.Mul(if (noconj) A else numeric.Conj(A), X)) = @splat(numeric.cast(meta.Accumulator(numeric.Mul(if (comptime noconj) A else numeric.Conj(A), X)), 0));
 
                     var i: usize = 0;
-                    while (i < (b_len / unroll) * unroll) : (i += unroll) {
+                    while (i + unroll <= b_len) : (i += unroll) {
                         inline for (0..unroll) |u| {
                             // py[i + u] += temp1 * a[tile_i + i + u + j * lda]
                             numeric.fmaInto(

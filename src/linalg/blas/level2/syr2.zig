@@ -1,13 +1,11 @@
-const std = @import("std");
-
 const options = @import("options");
 
-const float = @import("../../../float.zig");
-const int = @import("../../../int.zig");
-const linalg = @import("../../../linalg.zig");
-const matrix = @import("../../../matrix.zig");
 const meta = @import("../../../meta.zig");
+
 const numeric = @import("../../../numeric.zig");
+const matrix = @import("../../../matrix.zig");
+
+const linalg = @import("../../../linalg.zig");
 
 /// Performs a rank-2 update of a symmetric matrix defined as:
 ///
@@ -74,7 +72,7 @@ pub fn syr2(
     Y = meta.Child(Y);
     A = meta.Child(A);
 
-    if (lda < int.max(1, n) or incx == 0 or incy == 0)
+    if (lda < numeric.max(1, n) or incx == 0 or incy == 0)
         return linalg.blas.Error.InvalidArgument;
 
     const eff_uplo = if (layout == .col_major) uplo else uplo.invert();
@@ -97,16 +95,16 @@ fn k_syr2(uplo: matrix.Uplo, n: usize, alpha: anytype, x: anytype, incx: isize, 
     const ky: isize = if (incy < 0) (-numeric.cast(isize, n) + 1) * incy else 0;
 
     if (uplo == .upper) {
-        const unroll = 2 * int.min(
-            std.simd.suggestVectorLength(numeric.Fma(numeric.Mul(Al, Y), X, A)) orelse 2,
-            std.simd.suggestVectorLength(numeric.Fma(numeric.Mul(Al, X), Y, A)) orelse 2,
+        const unroll = 2 * numeric.min(
+            meta.suggestVectorLength(numeric.Fma(numeric.Mul(Al, Y), X, A)) orelse 2,
+            meta.suggestVectorLength(numeric.Fma(numeric.Mul(Al, X), Y, A)) orelse 2,
         );
-        comptime var tile_size = int.max(1, ((3 * options.l1_size) / 4) / (@sizeOf(X) + @sizeOf(Y) + @sizeOf(A)));
-        tile_size = comptime int.max(1, tile_size -| (tile_size % unroll));
+        comptime var tile_size = numeric.max(1, ((3 * options.l1_size) / 4) / (@sizeOf(X) + @sizeOf(Y) + @sizeOf(A)));
+        tile_size = comptime numeric.max(1, tile_size -| (tile_size % unroll));
 
         var tile_i: usize = 0;
         while (tile_i < n) : (tile_i += tile_size) {
-            const b_len = int.min(tile_size, n - tile_i);
+            const b_len = numeric.min(tile_size, n - tile_i);
             var local_x: [tile_size]X = undefined;
             var local_y: [tile_size]Y = undefined;
 
@@ -163,7 +161,7 @@ fn k_syr2(uplo: matrix.Uplo, n: usize, alpha: anytype, x: anytype, incx: isize, 
 
                     if (j < tile_i + b_len) {
                         var i: usize = 0;
-                        while (i < ((j - tile_i) / unroll) * unroll) : (i += unroll) {
+                        while (i + unroll <= j - tile_i) : (i += unroll) {
                             inline for (0..unroll) |u| {
                                 // a[tile_i + i + u + j * lda] += temp1 * px[i + u]
                                 numeric.fmaInto(
@@ -218,7 +216,7 @@ fn k_syr2(uplo: matrix.Uplo, n: usize, alpha: anytype, x: anytype, incx: isize, 
                         );
                     } else {
                         var i: usize = 0;
-                        while (i < (b_len / unroll) * unroll) : (i += unroll) {
+                        while (i + unroll <= b_len) : (i += unroll) {
                             inline for (0..unroll) |u| {
                                 // a[tile_i + i + u + j * lda] += temp1 * px[i + u]
                                 numeric.fmaInto(
@@ -263,16 +261,16 @@ fn k_syr2(uplo: matrix.Uplo, n: usize, alpha: anytype, x: anytype, incx: isize, 
             }
         }
     } else {
-        const unroll = 2 * int.min(
-            std.simd.suggestVectorLength(numeric.Fma(numeric.Mul(Al, Y), X, A)) orelse 2,
-            std.simd.suggestVectorLength(numeric.Fma(numeric.Mul(Al, X), Y, A)) orelse 2,
+        const unroll = 2 * numeric.min(
+            meta.suggestVectorLength(numeric.Fma(numeric.Mul(Al, Y), X, A)) orelse 2,
+            meta.suggestVectorLength(numeric.Fma(numeric.Mul(Al, X), Y, A)) orelse 2,
         );
-        comptime var tile_size = int.max(1, ((3 * options.l1_size) / 4) / (@sizeOf(X) + @sizeOf(Y) + @sizeOf(A)));
-        tile_size = comptime int.max(1, tile_size -| (tile_size % unroll));
+        comptime var tile_size = numeric.max(1, ((3 * options.l1_size) / 4) / (@sizeOf(X) + @sizeOf(Y) + @sizeOf(A)));
+        tile_size = comptime numeric.max(1, tile_size -| (tile_size % unroll));
 
         var tile_i: usize = 0;
         while (tile_i < n) : (tile_i += tile_size) {
-            const b_len = int.min(tile_size, n - tile_i);
+            const b_len = numeric.min(tile_size, n - tile_i);
             var local_x: [tile_size]X = undefined;
             var local_y: [tile_size]Y = undefined;
 
@@ -363,7 +361,7 @@ fn k_syr2(uplo: matrix.Uplo, n: usize, alpha: anytype, x: anytype, incx: isize, 
                             );
                         }
 
-                        while (i < (b_len / unroll) * unroll) : (i += unroll) {
+                        while (i + unroll <= b_len) : (i += unroll) {
                             inline for (0..unroll) |u| {
                                 // a[tile_i + i + u + j * lda] += temp1 * px[i + u]
                                 numeric.fmaInto(
@@ -402,7 +400,7 @@ fn k_syr2(uplo: matrix.Uplo, n: usize, alpha: anytype, x: anytype, incx: isize, 
                         }
                     } else {
                         var i: usize = 0;
-                        while (i < (b_len / unroll) * unroll) : (i += unroll) {
+                        while (i + unroll <= b_len) : (i += unroll) {
                             inline for (0..unroll) |u| {
                                 // a[tile_i + i + u + j * lda] += temp1 * px[i + u]
                                 numeric.fmaInto(

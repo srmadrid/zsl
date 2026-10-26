@@ -1,4 +1,5 @@
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
 /// Returns Apéry's constant (`ζ(3)`) for the given numeric type `N`. This

@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
 pub fn order(x: anytype, y: anytype) std.math.Order {
@@ -37,24 +38,24 @@ pub fn order(x: anytype, y: anytype) std.math.Order {
 
     switch (comptime meta.numericType(X)) {
         .bool => switch (comptime meta.numericType(Y)) {
-            .bool => return if (x and !y) .lt else if (y and !x) .gt else .eq,
+            .bool => return if (!x and y) .lt else if (x and !y) .gt else .eq, // false < true
             .int, .float => return if (numeric.cast(C, x) < numeric.cast(C, y)) .lt else if (numeric.cast(C, x) > numeric.cast(C, y)) .gt else .eq,
             .dyadic => return @import("order/dyadic.zig").order(numeric.cast(C, x), numeric.cast(C, y)),
-            .complex => @compileError("zsl.numeric.lt: not defined for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ "."),
+            .complex => @compileError("zsl.numeric.order: not defined for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ "."),
             .custom => unreachable,
         },
         .int, .float => switch (comptime meta.numericType(Y)) {
             .bool, .int, .float => return if (numeric.cast(C, x) < numeric.cast(C, y)) .lt else if (numeric.cast(C, x) > numeric.cast(C, y)) .gt else .eq,
             .dyadic => return @import("order/dyadic.zig").order(numeric.cast(C, x), numeric.cast(C, y)),
-            .complex => @compileError("zsl.numeric.lt: not defined for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ "."),
+            .complex => @compileError("zsl.numeric.order: not defined for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ "."),
             .custom => unreachable,
         },
         .dyadic => switch (comptime meta.numericType(Y)) {
             .bool, .int, .float, .dyadic => return @import("order/dyadic.zig").order(numeric.cast(C, x), numeric.cast(C, y)),
-            .complex => @compileError("zsl.numeric.lt: not defined for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ "."),
+            .complex => @compileError("zsl.numeric.order: not defined for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ "."),
             .custom => unreachable,
         },
-        .complex => @compileError("zsl.numeric.lt: not defined for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ "."),
+        .complex => @compileError("zsl.numeric.order: not defined for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ "."),
         .custom => unreachable,
     }
 }

@@ -1,7 +1,6 @@
 const meta = @import("../../../meta.zig");
-const numeric = @import("../../../numeric.zig");
 
-const int = @import("../../../int.zig");
+const numeric = @import("../../../numeric.zig");
 
 pub fn apply2IntoUnchecked(o: anytype, x: anytype, y: anytype, comptime opInto: anytype) void {
     const O: type = meta.Child(@TypeOf(o));
@@ -13,7 +12,7 @@ pub fn apply2IntoUnchecked(o: anytype, x: anytype, y: anytype, comptime opInto: 
         while (j < o.cols) : (j += 1) {
             if (comptime meta.uploOf(O) == .upper) {
                 var i: usize = 0;
-                while (i < int.min(if (comptime meta.diagOf(O) == .non_unit) j + 1 else j, o.rows)) : (i += 1) {
+                while (i < numeric.min(if (comptime meta.diagOf(O) == .non_unit) j + 1 else j, o.rows)) : (i += 1) {
                     opInto(
                         &o.data[o._index(i, j)],
                         if (comptime meta.isMatrix(X))
@@ -30,7 +29,7 @@ pub fn apply2IntoUnchecked(o: anytype, x: anytype, y: anytype, comptime opInto: 
                         numeric.conjInto(&o.data[o._index(i, j)], o.data[o._index(i, j)]);
                 }
             } else {
-                var i: usize = int.min(if (comptime meta.diagOf(O) == .non_unit) j else j + 1, o.rows);
+                var i: usize = numeric.min(if (comptime meta.diagOf(O) == .non_unit) j else j + 1, o.rows);
                 while (i < o.rows) : (i += 1) {
                     opInto(
                         &o.data[o._index(i, j)],
@@ -54,7 +53,7 @@ pub fn apply2IntoUnchecked(o: anytype, x: anytype, y: anytype, comptime opInto: 
         while (i < o.rows) : (i += 1) {
             if (comptime meta.uploOf(O) == .lower) {
                 var j: usize = 0;
-                while (j < int.min(if (comptime meta.diagOf(O) == .non_unit) i + 1 else i, o.cols)) : (j += 1) {
+                while (j < numeric.min(if (comptime meta.diagOf(O) == .non_unit) i + 1 else i, o.cols)) : (j += 1) {
                     opInto(
                         &o.data[o._index(i, j)],
                         if (comptime meta.isMatrix(X))
@@ -71,7 +70,7 @@ pub fn apply2IntoUnchecked(o: anytype, x: anytype, y: anytype, comptime opInto: 
                         numeric.conjInto(&o.data[o._index(i, j)], o.data[o._index(i, j)]);
                 }
             } else {
-                var j: usize = int.min(if (comptime meta.diagOf(O) == .non_unit) i else i + 1, o.cols);
+                var j: usize = numeric.min(if (comptime meta.diagOf(O) == .non_unit) i else i + 1, o.cols);
                 while (j < o.cols) : (j += 1) {
                     opInto(
                         &o.data[o._index(i, j)],

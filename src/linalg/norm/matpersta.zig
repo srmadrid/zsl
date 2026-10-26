@@ -1,6 +1,8 @@
-const linalg = @import("../../linalg.zig");
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
+
+const linalg = @import("../../linalg.zig");
 
 pub fn norm(x: anytype, comptime order: linalg.NormOrder(meta.Numeric(@TypeOf(x)))) linalg.Norm(@TypeOf(x), order) {
     const X = @TypeOf(x);

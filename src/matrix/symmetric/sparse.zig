@@ -3,10 +3,9 @@ const std = @import("std");
 const meta = @import("../../meta.zig");
 
 const numeric = @import("../../numeric.zig");
-
 const matrix = @import("../../matrix.zig");
 
-const matutils = @import("../utils.zig");
+const utils = @import("../utils.zig");
 
 /// Sparse symmetric matrix type, represented in either CSC or CSR format,
 /// depending on if `layout` is column-major or row-major, respectively. Only
@@ -249,7 +248,7 @@ pub fn Sparse(N: type, uplo: matrix.Uplo, layout: matrix.Layout) type {
 
                     try writer.print("zsl.matrix.symmetric.Sparse({s}, .{s}, .{s}) ({d} × {d}):\n\n", .{ @typeName(N), @tagName(uplo), @tagName(layout), rows, cols });
 
-                    return matutils.format(self, num_fmt, rows, cols, writer);
+                    return utils.format(self, num_fmt, rows, cols, writer);
                 }
             };
         }

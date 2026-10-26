@@ -1,9 +1,8 @@
-const int = @import("../../../int.zig");
-const linalg = @import("../../../linalg.zig");
-const matrix = @import("../../../matrix.zig");
 const meta = @import("../../../meta.zig");
+
 const numeric = @import("../../../numeric.zig");
-const utils = @import("../utils.zig");
+
+const linalg = @import("../../../linalg.zig");
 
 /// Generates an elementary reflector `H` of size `n`, such that:
 ///

@@ -1,6 +1,8 @@
-const linalg = @import("../../linalg.zig");
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
+
+const linalg = @import("../../linalg.zig");
 
 pub fn dotUnchecked(x: anytype, y: anytype) linalg.Dot(@TypeOf(x), @TypeOf(y)) {
     const X = @TypeOf(x);
@@ -12,11 +14,11 @@ pub fn dotUnchecked(x: anytype, y: anytype) linalg.Dot(@TypeOf(x), @TypeOf(y)) {
     const len = if (comptime meta.isStaticVector(X)) X.len else x.len;
 
     for (0..len) |i| {
-        // sum += x[i] * conj(y[i])
+        // sum += conj(x[i]) * y[i]
         numeric.fmaInto(
             &sum,
-            x.getAssumeInBounds(i),
-            numeric.conj(y.getAssumeInBounds(i)),
+            numeric.conj(x.getAssumeInBounds(i)),
+            y.getAssumeInBounds(i),
             sum,
         );
     }

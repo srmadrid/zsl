@@ -1,9 +1,6 @@
 const std = @import("std");
 
-const int = @import("../int.zig");
-
 const numeric = @import("../numeric.zig");
-
 const array = @import("../array.zig");
 
 pub fn broadcastShapes(shapes: []const []const usize) !struct { ndim: usize, shape: [array.max_dimensions]usize } {
@@ -18,7 +15,7 @@ pub fn broadcastShapes(shapes: []const []const usize) !struct { ndim: usize, sha
         if (shape.len > array.max_dimensions)
             return array.Error.TooManyDimensions;
 
-        ndim = int.max(ndim, shape.len);
+        ndim = numeric.max(ndim, shape.len);
     }
 
     var result: [array.max_dimensions]usize = undefined;
@@ -70,7 +67,7 @@ pub fn orderFromStrides(strides: []const isize) array.Order {
     var prev_stride: ?usize = null;
 
     for (strides) |stride| {
-        const abs_stride = numeric.cast(usize, int.abs(stride));
+        const abs_stride = numeric.cast(usize, numeric.abs(stride));
 
         if (abs_stride == 0)
             continue;
@@ -132,13 +129,12 @@ pub inline fn getPtr(ptr: anytype, offset: isize) @TypeOf(ptr) {
 }
 
 pub fn format(formatter: anytype, comptime num_fmt: []const u8, shape: []const usize, writer: *std.Io.Writer) !void {
-    var idx_buf: [array.max_dimensions]usize = .{0} ** array.max_dimensions;
+    var idx_buf: [array.max_dimensions]usize = @splat(0);
     return formatRecursive(formatter, num_fmt, shape, writer, 0, &idx_buf);
 }
 
 fn formatRecursive(formatter: anytype, comptime num_fmt: []const u8, shape: []const usize, writer: *std.Io.Writer, current_dim: usize, idx: *[array.max_dimensions]usize) !void {
-    const gap_size: usize = 3;
-    const gap_str = " " ** gap_size;
+    const gap_str = "   ";
 
     const ndim = shape.len;
 
@@ -160,7 +156,7 @@ fn formatRecursive(formatter: anytype, comptime num_fmt: []const u8, shape: []co
         if (cell_width == 0)
             cell_width = 1;
 
-        const inner_width = (len * cell_width) + ((len - 1) * gap_size);
+        const inner_width = (len * cell_width) + ((len - 1) * gap_str.len);
 
         // Top Border
         try writer.print("          ┌► axis {d}\n          ┌", .{current_dim});
@@ -211,7 +207,7 @@ fn formatRecursive(formatter: anytype, comptime num_fmt: []const u8, shape: []co
         if (cell_width == 0)
             cell_width = 1;
 
-        const inner_width = (cols * cell_width) + ((cols - 1) * gap_size);
+        const inner_width = (cols * cell_width) + ((cols - 1) * gap_str.len);
 
         // Top border
         try writer.print("          ┌► axis {d}\n", .{current_dim + 1});

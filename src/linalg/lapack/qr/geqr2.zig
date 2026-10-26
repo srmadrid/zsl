@@ -1,8 +1,10 @@
-const int = @import("../../../int.zig");
-const linalg = @import("../../../linalg.zig");
-const matrix = @import("../../../matrix.zig");
 const meta = @import("../../../meta.zig");
+
 const numeric = @import("../../../numeric.zig");
+const matrix = @import("../../../matrix.zig");
+
+const linalg = @import("../../../linalg.zig");
+
 const utils = @import("../utils.zig");
 
 /// Computes the QR factorization of a general matrix, defined as:
@@ -33,7 +35,7 @@ const utils = @import("../utils.zig");
 ///
 /// ## Signature
 /// ```zig
-/// linalg.lapack.geqr2(layout: matrix.Layout, m: usize, n: usize, a: [*]A, lda: usize, tau: [*]Ta, work: [*]W) !usize
+/// linalg.lapack.geqr2(layout: matrix.Layout, m: usize, n: usize, a: [*]A, lda: usize, tau: [*]Ta, work: [*]W) !void
 /// ```
 ///
 /// ## Arguments
@@ -52,8 +54,7 @@ const utils = @import("../utils.zig");
 /// * `work` (`anytype`): Mutable many-item pointer, size at least `max(1, n)`.
 ///
 /// ## Returns
-/// `usize`: `int.highest(usize)` if successful, or `i` if `uᵢᵢ` was an illegal
-/// value.
+/// `void`
 ///
 /// ## Errors
 /// * `linalg.lapack.Error.InvalidArgument`: If `lda` is less than `max(1, m)`
@@ -72,18 +73,18 @@ pub fn geqr2(
 
     comptime if (!meta.isManyItemPointer(A) or meta.isConstPointer(A) or !meta.isNumeric(meta.Child(A)) or
         !meta.isManyItemPointer(Ta) or meta.isConstPointer(Ta) or !meta.isNumeric(meta.Child(Ta)))
-        @compileError("zsl.linalg.lapack.larfg: a and tau must be mutable many-item pointers to numerics, got \n\ta: " ++ @typeName(A) ++ "\n\ttau: " ++ @typeName(Ta) ++ "\n");
+        @compileError("zsl.linalg.lapack.geqr2: a and tau must be mutable many-item pointers to numerics, got \n\ta: " ++ @typeName(A) ++ "\n\ttau: " ++ @typeName(Ta) ++ "\n");
 
-    if (lda < int.max(1, if (layout == .col_major) m else n))
+    if (lda < numeric.max(1, if (layout == .col_major) m else n))
         return linalg.lapack.Error.InvalidArgument;
 
-    for (0..int.min(m, n)) |i| {
+    for (0..numeric.min(m, n)) |i| {
         // Generate elementary reflector `Hᵢ` to annihilate `A[i + 1..m, i]`.
         linalg.lapack.larfg(
             m - i,
             &a[utils.index(layout, i, i, lda)],
-            a + utils.index(layout, int.min(i + 1, m - 1), i, lda),
-            utils.col_ld(layout, lda),
+            a + utils.index(layout, numeric.min(i + 1, m - 1), i, lda),
+            numeric.cast(isize, utils.col_ld(layout, lda)),
             &tau[i],
         ) catch unreachable;
 

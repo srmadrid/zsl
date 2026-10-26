@@ -1,6 +1,6 @@
 const meta = @import("../meta.zig");
-const numeric = @import("../numeric.zig");
 
+const numeric = @import("../numeric.zig");
 const vector = @import("../vector.zig");
 
 const linalg = @import("../linalg.zig");

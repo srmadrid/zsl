@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
 /// Returns the Not-a-Number (NaN) value for the given numeric type `N`. NaN

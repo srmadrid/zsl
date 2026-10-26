@@ -3,10 +3,9 @@ const std = @import("std");
 const meta = @import("../../meta.zig");
 
 const numeric = @import("../../numeric.zig");
-
 const matrix = @import("../../matrix.zig");
 
-const matutils = @import("../utils.zig");
+const utils = @import("../utils.zig");
 
 /// Sparse general matrix type, represented in either CSC or CSR format,
 /// depending on if `layout` is column-major or row-major, respectively.
@@ -217,7 +216,7 @@ pub fn Sparse(N: type, layout: matrix.Layout) type {
 
                     try writer.print("zsl.matrix.general.Sparse({s}, .{s}) ({d} × {d}):\n\n", .{ @typeName(N), @tagName(layout), rows, cols });
 
-                    return matutils.format(self, num_fmt, rows, cols, writer);
+                    return utils.format(self, num_fmt, rows, cols, writer);
                 }
             };
         }

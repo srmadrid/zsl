@@ -1,8 +1,10 @@
-const int = @import("../../../int.zig");
-const linalg = @import("../../../linalg.zig");
-const matrix = @import("../../../matrix.zig");
 const meta = @import("../../../meta.zig");
+
 const numeric = @import("../../../numeric.zig");
+const matrix = @import("../../../matrix.zig");
+
+const linalg = @import("../../../linalg.zig");
+
 const utils = @import("../utils.zig");
 
 /// Forms the triangular factor `T` of a block reflector `H` of size `n`, which
@@ -131,12 +133,12 @@ pub fn larft(
     const Ta: type = @TypeOf(tau);
     const T: type = @TypeOf(t);
 
-    comptime if (!meta.isPointer(V) or !meta.isNumeric(meta.Child(V)) or
-        !meta.isPointer(Ta) or !meta.isNumeric(meta.Child(Ta)) or
-        !meta.isPointer(Ta) or meta.isConstPointer(Ta) or !meta.isNumeric(meta.Child(Ta)))
+    comptime if (!meta.isManyItemPointer(V) or !meta.isNumeric(meta.Child(V)) or
+        !meta.isManyItemPointer(Ta) or !meta.isNumeric(meta.Child(Ta)) or
+        !meta.isManyItemPointer(T) or meta.isConstPointer(T) or !meta.isNumeric(meta.Child(T)))
         @compileError("zsl.linalg.lapack.larft: v and tau must be many-item pointers to numerics, and t must be a mutable many-item pointer to numerics, got \n\tv: " ++ @typeName(V) ++ "\n\ttau: " ++ @typeName(Ta) ++ "\n\tt: " ++ @typeName(T) ++ "\n");
 
-    if (ldv < int.max(1, if (storev == .columnwise) k else n) or ldt < int.max(1, k))
+    if (ldv < numeric.max(1, if (storev == .columnwise) k else n) or ldt < numeric.max(1, k))
         return linalg.lapack.Error.InvalidArgument;
 
     return k_larft(layout, direct, storev, n, k, v, ldv, tau, t, ldt);
@@ -399,7 +401,7 @@ pub fn k_larft(
         );
 
         // Compute `T₂₂` recursively.
-        try larft(
+        k_larft(
             layout,
             direct,
             storev,

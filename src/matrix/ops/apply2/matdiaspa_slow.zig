@@ -1,5 +1,5 @@
-const int = @import("../../../int.zig");
 const meta = @import("../../../meta.zig");
+
 const numeric = @import("../../../numeric.zig");
 
 pub fn apply2IntoUnchecked(o: anytype, x: anytype, y: anytype, comptime opInto: anytype) void {
@@ -7,7 +7,7 @@ pub fn apply2IntoUnchecked(o: anytype, x: anytype, y: anytype, comptime opInto: 
     const Y: type = @TypeOf(y);
 
     var i: usize = 0;
-    while (i < int.min(o.rows, o.cols)) : (i += 1) {
+    while (i < numeric.min(o.rows, o.cols)) : (i += 1) {
         opInto(
             &o.data[i],
             if (comptime meta.isMatrix(X))

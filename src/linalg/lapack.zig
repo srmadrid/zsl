@@ -63,11 +63,11 @@ pub const posv = @import("lapack/cholesky/posv.zig").posv; // Unoptimized
 
 // QR
 pub const geqr2 = @import("lapack/qr/geqr2.zig").geqr2; // Unoptimized
-// pub const geqrf = @import("lapack/qr/geqrf.zig").geqrf;
-// pub const org2r = @import("lapack/qr/org2r.zig").org2r;
-// pub const orgqr = @import("lapack/qr/orgqr.zig").orgqr;
-// pub const ung2r = @import("lapack/qr/ung2r.zig").ung2r;
-// pub const ungqr = @import("lapack/qr/ungqr.zig").ungqr;
+pub const geqrf = @import("lapack/qr/geqrf.zig").geqrf; // Unoptimized
+pub const org2r = @import("lapack/qr/ung2r.zig").ung2r;
+pub const orgqr = @import("lapack/qr/ungqr.zig").ungqr;
+pub const ung2r = @import("lapack/qr/ung2r.zig").ung2r; // Unoptimized
+pub const ungqr = @import("lapack/qr/ungqr.zig").ungqr; // Unoptimized
 
 // Auxiliary functions
 pub const lacgv = @import("lapack/aux/lacgv.zig").lacgv; // Unoptimized
@@ -80,7 +80,7 @@ pub const laswp = @import("lapack/aux/laswp.zig").laswp; // Unoptimized
 pub const larfg = @import("lapack/aux/larfg.zig").larfg; // Unoptimized
 pub const larf1f = @import("lapack/aux/larf1f.zig").larf1f; // Unoptimized
 pub const larft = @import("lapack/aux/larft.zig").larft; // Unoptimized
-// pub const larfb = @import("lapack/aux/larfb.zig").larfb; // Unoptimized
+pub const larfb = @import("lapack/aux/larfb.zig").larfb; // Unoptimized
 
 pub const Error = error{
     InvalidArgument,

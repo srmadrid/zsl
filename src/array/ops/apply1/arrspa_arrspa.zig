@@ -1,6 +1,5 @@
 const std = @import("std");
 
-const meta = @import("../../../meta.zig");
 const numeric = @import("../../../numeric.zig");
 const array = @import("../../../array.zig");
 
@@ -61,7 +60,7 @@ fn k_apply1IntoUnchecked(
     }
 
     var state = BroadcastState{
-        .idx_pos = .{0} ** array.max_dimensions,
+        .idx_pos = @splat(0),
         .data_pos = 0,
     };
 

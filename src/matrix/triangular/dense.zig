@@ -3,13 +3,10 @@ const std = @import("std");
 const meta = @import("../../meta.zig");
 
 const numeric = @import("../../numeric.zig");
-const int = @import("../../int.zig");
-
 const matrix = @import("../../matrix.zig");
-
 const array = @import("../../array.zig");
 
-const matutils = @import("../utils.zig");
+const utils = @import("../utils.zig");
 
 /// Dense triangular matrix type, represented as a contiguous array of
 /// `rows × cols` elements of type `N`, depending on `uplo`, stored in either
@@ -106,7 +103,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
                         var j: usize = 0;
                         while (j < cols) : (j += 1) {
                             var i: usize = 0;
-                            while (i < int.min(j, rows)) : (i += 1) {
+                            while (i < numeric.min(j, rows)) : (i += 1) {
                                 mat.data[i + j * mat.ld] = value;
                             }
                         }
@@ -114,7 +111,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
                         var j: usize = 0;
                         while (j < cols) : (j += 1) {
                             var i: usize = 0;
-                            while (i < int.min(j + 1, rows)) : (i += 1) {
+                            while (i < numeric.min(j + 1, rows)) : (i += 1) {
                                 mat.data[i + j * mat.ld] = value;
                             }
                         }
@@ -122,7 +119,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
                 } else {
                     if (comptime diag == .unit) { // clu
                         var j: usize = 0;
-                        while (j < int.min(rows, cols)) : (j += 1) {
+                        while (j < numeric.min(rows, cols)) : (j += 1) {
                             var i: usize = j + 1;
                             while (i < rows) : (i += 1) {
                                 mat.data[i + j * mat.ld] = value;
@@ -130,7 +127,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
                         }
                     } else { // cln
                         var j: usize = 0;
-                        while (j < int.min(rows, cols)) : (j += 1) {
+                        while (j < numeric.min(rows, cols)) : (j += 1) {
                             var i: usize = j;
                             while (i < rows) : (i += 1) {
                                 mat.data[i + j * mat.ld] = value;
@@ -142,7 +139,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
                 if (comptime uplo == .upper) {
                     if (comptime diag == .unit) { // ruu
                         var i: usize = 0;
-                        while (i < int.min(rows, cols)) : (i += 1) {
+                        while (i < numeric.min(rows, cols)) : (i += 1) {
                             var j: usize = i + 1;
                             while (j < cols) : (j += 1) {
                                 mat.data[i * mat.ld + j] = value;
@@ -150,7 +147,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
                         }
                     } else { // run
                         var i: usize = 0;
-                        while (i < int.min(rows, cols)) : (i += 1) {
+                        while (i < numeric.min(rows, cols)) : (i += 1) {
                             var j: usize = i;
                             while (j < cols) : (j += 1) {
                                 mat.data[i * mat.ld + j] = value;
@@ -162,7 +159,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
                         var i: usize = 0;
                         while (i < rows) : (i += 1) {
                             var j: usize = 0;
-                            while (j < int.min(i, cols)) : (j += 1) {
+                            while (j < numeric.min(i, cols)) : (j += 1) {
                                 mat.data[i * mat.ld + j] = value;
                             }
                         }
@@ -170,7 +167,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
                         var i: usize = 0;
                         while (i < rows) : (i += 1) {
                             var j: usize = 0;
-                            while (j < int.min(i + 1, cols)) : (j += 1) {
+                            while (j < numeric.min(i + 1, cols)) : (j += 1) {
                                 mat.data[i * mat.ld + j] = value;
                             }
                         }
@@ -221,7 +218,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
                         var j: usize = 0;
                         while (j < cols) : (j += 1) {
                             var i: usize = 0;
-                            while (i < int.min(j, rows)) : (i += 1) {
+                            while (i < numeric.min(j, rows)) : (i += 1) {
                                 mat.data[i + j * mat.ld] = if (comptime @typeInfo(meta.ReturnTypeFromInputs(@"fn", &meta.structToArrayOfTypes(Args))) == .error_union)
                                     try @call(.auto, @"fn", args)
                                 else
@@ -232,7 +229,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
                         var j: usize = 0;
                         while (j < cols) : (j += 1) {
                             var i: usize = 0;
-                            while (i < int.min(j + 1, rows)) : (i += 1) {
+                            while (i < numeric.min(j + 1, rows)) : (i += 1) {
                                 mat.data[i + j * mat.ld] = if (comptime @typeInfo(meta.ReturnTypeFromInputs(@"fn", &meta.structToArrayOfTypes(Args))) == .error_union)
                                     try @call(.auto, @"fn", args)
                                 else
@@ -243,7 +240,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
                 } else {
                     if (comptime diag == .unit) { // clu
                         var j: usize = 0;
-                        while (j < int.min(rows, cols)) : (j += 1) {
+                        while (j < numeric.min(rows, cols)) : (j += 1) {
                             var i: usize = j + 1;
                             while (i < rows) : (i += 1) {
                                 mat.data[i + j * mat.ld] = if (comptime @typeInfo(meta.ReturnTypeFromInputs(@"fn", &meta.structToArrayOfTypes(Args))) == .error_union)
@@ -254,7 +251,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
                         }
                     } else { // cln
                         var j: usize = 0;
-                        while (j < int.min(rows, cols)) : (j += 1) {
+                        while (j < numeric.min(rows, cols)) : (j += 1) {
                             var i: usize = j;
                             while (i < rows) : (i += 1) {
                                 mat.data[i + j * mat.ld] = if (comptime @typeInfo(meta.ReturnTypeFromInputs(@"fn", &meta.structToArrayOfTypes(Args))) == .error_union)
@@ -269,7 +266,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
                 if (comptime uplo == .upper) {
                     if (comptime diag == .unit) { // ruu
                         var i: usize = 0;
-                        while (i < int.min(rows, cols)) : (i += 1) {
+                        while (i < numeric.min(rows, cols)) : (i += 1) {
                             var j: usize = i + 1;
                             while (j < cols) : (j += 1) {
                                 mat.data[i * mat.ld + j] = if (comptime @typeInfo(meta.ReturnTypeFromInputs(@"fn", &meta.structToArrayOfTypes(Args))) == .error_union)
@@ -280,7 +277,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
                         }
                     } else { // run
                         var i: usize = 0;
-                        while (i < int.min(rows, cols)) : (i += 1) {
+                        while (i < numeric.min(rows, cols)) : (i += 1) {
                             var j: usize = i;
                             while (j < cols) : (j += 1) {
                                 mat.data[i * mat.ld + j] = if (comptime @typeInfo(meta.ReturnTypeFromInputs(@"fn", &meta.structToArrayOfTypes(Args))) == .error_union)
@@ -295,7 +292,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
                         var i: usize = 0;
                         while (i < rows) : (i += 1) {
                             var j: usize = 0;
-                            while (j < int.min(i, cols)) : (j += 1) {
+                            while (j < numeric.min(i, cols)) : (j += 1) {
                                 mat.data[i * mat.ld + j] = if (comptime @typeInfo(meta.ReturnTypeFromInputs(@"fn", &meta.structToArrayOfTypes(Args))) == .error_union)
                                     try @call(.auto, @"fn", args)
                                 else
@@ -306,7 +303,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
                         var i: usize = 0;
                         while (i < rows) : (i += 1) {
                             var j: usize = 0;
-                            while (j < int.min(i + 1, cols)) : (j += 1) {
+                            while (j < numeric.min(i + 1, cols)) : (j += 1) {
                                 mat.data[i * mat.ld + j] = if (comptime @typeInfo(meta.ReturnTypeFromInputs(@"fn", &meta.structToArrayOfTypes(Args))) == .error_union)
                                     try @call(.auto, @"fn", args)
                                 else
@@ -542,7 +539,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
                         var j: usize = 0;
                         while (j < self.cols) : (j += 1) {
                             var i: usize = 0;
-                            while (i < int.min(j, self.rows)) : (i += 1) {
+                            while (i < numeric.min(j, self.rows)) : (i += 1) {
                                 self.data[i + j * self.ld] = if (self.flags.noconj) value else numeric.conj(value);
                             }
                         }
@@ -550,7 +547,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
                         var j: usize = 0;
                         while (j < self.cols) : (j += 1) {
                             var i: usize = 0;
-                            while (i < int.min(j + 1, self.rows)) : (i += 1) {
+                            while (i < numeric.min(j + 1, self.rows)) : (i += 1) {
                                 self.data[i + j * self.ld] = if (self.flags.noconj) value else numeric.conj(value);
                             }
                         }
@@ -558,7 +555,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
                 } else {
                     if (comptime diag == .unit) { // clu
                         var j: usize = 0;
-                        while (j < int.min(self.rows, self.cols)) : (j += 1) {
+                        while (j < numeric.min(self.rows, self.cols)) : (j += 1) {
                             var i: usize = j + 1;
                             while (i < self.rows) : (i += 1) {
                                 self.data[i + j * self.ld] = if (self.flags.noconj) value else numeric.conj(value);
@@ -566,7 +563,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
                         }
                     } else { // cln
                         var j: usize = 0;
-                        while (j < int.min(self.rows, self.cols)) : (j += 1) {
+                        while (j < numeric.min(self.rows, self.cols)) : (j += 1) {
                             var i: usize = j;
                             while (i < self.rows) : (i += 1) {
                                 self.data[i + j * self.ld] = if (self.flags.noconj) value else numeric.conj(value);
@@ -578,7 +575,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
                 if (comptime uplo == .upper) {
                     if (comptime diag == .unit) { // ruu
                         var i: usize = 0;
-                        while (i < int.min(self.rows, self.cols)) : (i += 1) {
+                        while (i < numeric.min(self.rows, self.cols)) : (i += 1) {
                             var j: usize = i + 1;
                             while (j < self.cols) : (j += 1) {
                                 self.data[i * self.ld + j] = if (self.flags.noconj) value else numeric.conj(value);
@@ -586,7 +583,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
                         }
                     } else { // run
                         var i: usize = 0;
-                        while (i < int.min(self.rows, self.cols)) : (i += 1) {
+                        while (i < numeric.min(self.rows, self.cols)) : (i += 1) {
                             var j: usize = i;
                             while (j < self.cols) : (j += 1) {
                                 self.data[i * self.ld + j] = if (self.flags.noconj) value else numeric.conj(value);
@@ -598,7 +595,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
                         var i: usize = 0;
                         while (i < self.rows) : (i += 1) {
                             var j: usize = 0;
-                            while (j < int.min(i, self.cols)) : (j += 1) {
+                            while (j < numeric.min(i, self.cols)) : (j += 1) {
                                 self.data[i * self.ld + j] = if (self.flags.noconj) value else numeric.conj(value);
                             }
                         }
@@ -606,7 +603,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
                         var i: usize = 0;
                         while (i < self.rows) : (i += 1) {
                             var j: usize = 0;
-                            while (j < int.min(i + 1, self.cols)) : (j += 1) {
+                            while (j < numeric.min(i + 1, self.cols)) : (j += 1) {
                                 self.data[i * self.ld + j] = if (self.flags.noconj) value else numeric.conj(value);
                             }
                         }
@@ -637,7 +634,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
                         var j: usize = 0;
                         while (j < mat.cols) : (j += 1) {
                             var i: usize = 0;
-                            while (i < int.min(j, mat.rows)) : (i += 1) {
+                            while (i < numeric.min(j, mat.rows)) : (i += 1) {
                                 mat.data[i + j * mat.ld] = self.getAssumeInBounds(i, j);
                             }
                         }
@@ -645,7 +642,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
                         var j: usize = 0;
                         while (j < mat.cols) : (j += 1) {
                             var i: usize = 0;
-                            while (i < int.min(j + 1, mat.rows)) : (i += 1) {
+                            while (i < numeric.min(j + 1, mat.rows)) : (i += 1) {
                                 mat.data[i + j * mat.ld] = self.getAssumeInBounds(i, j);
                             }
                         }
@@ -653,7 +650,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
                 } else {
                     if (comptime diag == .unit) { // clu
                         var j: usize = 0;
-                        while (j < int.min(mat.rows, mat.cols)) : (j += 1) {
+                        while (j < numeric.min(mat.rows, mat.cols)) : (j += 1) {
                             var i: usize = j + 1;
                             while (i < mat.rows) : (i += 1) {
                                 mat.data[i + j * mat.ld] = self.getAssumeInBounds(i, j);
@@ -661,7 +658,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
                         }
                     } else { // cln
                         var j: usize = 0;
-                        while (j < int.min(mat.rows, mat.cols)) : (j += 1) {
+                        while (j < numeric.min(mat.rows, mat.cols)) : (j += 1) {
                             var i: usize = j;
                             while (i < mat.rows) : (i += 1) {
                                 mat.data[i + j * mat.ld] = self.getAssumeInBounds(i, j);
@@ -673,7 +670,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
                 if (comptime uplo == .upper) {
                     if (comptime diag == .unit) { // ruu
                         var i: usize = 0;
-                        while (i < int.min(mat.rows, mat.cols)) : (i += 1) {
+                        while (i < numeric.min(mat.rows, mat.cols)) : (i += 1) {
                             var j: usize = i + 1;
                             while (j < mat.cols) : (j += 1) {
                                 mat.data[i * mat.ld + j] = self.getAssumeInBounds(i, j);
@@ -681,7 +678,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
                         }
                     } else { // run
                         var i: usize = 0;
-                        while (i < int.min(mat.rows, mat.cols)) : (i += 1) {
+                        while (i < numeric.min(mat.rows, mat.cols)) : (i += 1) {
                             var j: usize = i;
                             while (j < mat.cols) : (j += 1) {
                                 mat.data[i * mat.ld + j] = self.getAssumeInBounds(i, j);
@@ -693,7 +690,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
                         var i: usize = 0;
                         while (i < mat.rows) : (i += 1) {
                             var j: usize = 0;
-                            while (j < int.min(i, mat.cols)) : (j += 1) {
+                            while (j < numeric.min(i, mat.cols)) : (j += 1) {
                                 mat.data[i * mat.ld + j] = self.getAssumeInBounds(i, j);
                             }
                         }
@@ -701,7 +698,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
                         var i: usize = 0;
                         while (i < mat.rows) : (i += 1) {
                             var j: usize = 0;
-                            while (j < int.min(i + 1, mat.cols)) : (j += 1) {
+                            while (j < numeric.min(i + 1, mat.cols)) : (j += 1) {
                                 mat.data[i * mat.ld + j] = self.getAssumeInBounds(i, j);
                             }
                         }
@@ -768,7 +765,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
         /// ## Errors
         /// * `matrix.Error.InvalidRange`: If the specified range is invalid.
         pub fn submatrixView(self: matrix.triangular.Dense(N, uplo, diag, layout), start: usize, row_end: usize, col_end: usize) !matrix.triangular.Dense(N, uplo, diag, layout) {
-            if (start >= int.min(self.rows, self.cols) or
+            if (start >= numeric.min(self.rows, self.cols) or
                 row_end > self.rows or col_end > self.cols or
                 row_end < start or col_end < start)
                 return matrix.Error.InvalidRange;
@@ -782,7 +779,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
             };
         }
 
-        pub fn _index(self: *const Dense(N, uplo, diag, layout), r: usize, c: usize) usize {
+        pub fn _index(self: *const matrix.triangular.Dense(N, uplo, diag, layout), r: usize, c: usize) usize {
             return if (comptime layout == .col_major)
                 r + c * self.ld
             else
@@ -807,7 +804,7 @@ pub fn Dense(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layou
 
                     try writer.print("zsl.matrix.triangular.Dense({s}, .{s}, .{s}, .{s}) ({d} × {d}):\n\n", .{ @typeName(N), @tagName(uplo), @tagName(diag), @tagName(layout), rows, cols });
 
-                    return matutils.format(self, num_fmt, rows, cols, writer);
+                    return utils.format(self, num_fmt, rows, cols, writer);
                 }
             };
         }

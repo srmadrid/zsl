@@ -1,11 +1,11 @@
 const std = @import("std");
 
 const meta = @import("../meta.zig");
-const numeric = @import("../numeric.zig");
 
+const numeric = @import("../numeric.zig");
 const poly = @import("../poly.zig");
 
-const polyutils = @import("utils.zig");
+const utils = @import("utils.zig");
 
 /// Dense polynomial type, represented as a contiguous array of `max_degree + 1`
 /// coefficients of type `N`.
@@ -25,7 +25,7 @@ pub fn Dense(N: type) type {
         // Numeric type
         pub const Numeric = N;
 
-        pub const empty = Dense(N){
+        pub const empty = poly.Dense(N){
             .data = &.{},
             .max_degree = 0,
             .flags = .{ .owns_data = false },
@@ -325,7 +325,7 @@ pub fn Dense(N: type) type {
             while (i > 0) {
                 i -= 1;
 
-                if (!numeric.eq(self.data[i], numeric.cast(N, 0)))
+                if (!numeric.isZero(self.data[i]))
                     return i;
             }
 
@@ -366,7 +366,7 @@ pub fn Dense(N: type) type {
         /// ## Returns
         /// `N`: `p(x)`.
         pub fn eval(self: poly.Dense(N), x: N) N {
-            var result: meta.Accumulator(N) = numeric.cast(self.data[self.max_degree]);
+            var result: meta.Accumulator(N) = numeric.cast(meta.Accumulator(N), self.data[self.max_degree]);
 
             var i: usize = self.max_degree;
             while (i > 0) {
@@ -398,7 +398,7 @@ pub fn Dense(N: type) type {
             if (self.max_degree == 0)
                 return .initValue(allocator, 1, numeric.cast(N, 0));
 
-            var result: Dense(N) = try .init(allocator, numeric.max(1, self.max_degree -| 1));
+            var result: poly.Dense(N) = try .init(allocator, numeric.max(1, self.max_degree -| 1));
 
             var i: usize = 1;
             while (i <= self.max_degree) : (i += 1) {
@@ -426,8 +426,8 @@ pub fn Dense(N: type) type {
         ///
         /// ## Errors
         /// * `std.mem.Allocator.Error.OutOfMemory`: If memory allocation fails.
-        pub fn integral(self: poly.Dense(N), allocator: std.mem.Allocator, constant: N) !Dense(N) {
-            var result: Dense(N) = try .init(allocator, self.max_degree + 1);
+        pub fn integral(self: poly.Dense(N), allocator: std.mem.Allocator, constant: N) !poly.Dense(N) {
+            var result: poly.Dense(N) = try .init(allocator, self.max_degree + 1);
             result.data[0] = constant;
 
             var i: usize = 0;
@@ -454,12 +454,12 @@ pub fn Dense(N: type) type {
             return struct {
                 poly: *const poly.Dense(N),
 
-                pub fn format(self: Dense(N).Formatter(num_fmt), writer: *std.Io.Writer) !void {
+                pub fn format(self: poly.Dense(N).Formatter(num_fmt), writer: *std.Io.Writer) !void {
                     const deg = self.poly.degree();
 
                     try writer.print("zsl.poly.Dense({s}) (degree {d}):\n\n", .{ @typeName(N), deg });
 
-                    return polyutils.format(self, num_fmt, deg, writer);
+                    return utils.format(self, num_fmt, deg, writer);
                 }
             };
         }

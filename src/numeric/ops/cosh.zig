@@ -1,4 +1,7 @@
+const std = @import("std");
+
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
 pub fn Cosh(X: type) type {
@@ -51,7 +54,7 @@ pub fn cosh(x: anytype) numeric.Cosh(@TypeOf(x)) {
     switch (comptime meta.numericType(X)) {
         .bool => unreachable,
         .int => unreachable,
-        .float => return @import("../float/cosh.zig").cosh(x),
+        .float => return std.math.cosh(x),
         .dyadic => @compileError("zsl.numeric.cosh: not implemented for " ++ @typeName(X) ++ " yet."),
         .complex => return @import("cosh/complex.zig").cosh(x),
         .custom => {

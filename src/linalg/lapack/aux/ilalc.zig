@@ -1,8 +1,6 @@
-const int = @import("../../../int.zig");
-const linalg = @import("../../../linalg.zig");
-const matrix = @import("../../../matrix.zig");
-const meta = @import("../../../meta.zig");
 const numeric = @import("../../../numeric.zig");
+const matrix = @import("../../../matrix.zig");
+
 const utils = @import("../utils.zig");
 
 pub fn ilalc(

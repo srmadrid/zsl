@@ -1,4 +1,5 @@
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
 /// Compares any two numerics `x` and `y` for greater-than ordering.
@@ -53,6 +54,9 @@ pub fn gt(x: anytype, y: anytype) bool {
 
         return Y.gt(x, y);
     }
+
+    if (comptime meta.numericType(X) == .bool and meta.numericType(Y) == .bool)
+        return x and !y; // false < true
 
     switch (comptime meta.numericType(X)) {
         .bool, .int, .float => switch (comptime meta.numericType(Y)) {

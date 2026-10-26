@@ -1,7 +1,9 @@
-const int = @import("../../../int.zig");
-const linalg = @import("../../../linalg.zig");
-const matrix = @import("../../../matrix.zig");
 const meta = @import("../../../meta.zig");
+
+const numeric = @import("../../../numeric.zig");
+const matrix = @import("../../../matrix.zig");
+
+const linalg = @import("../../../linalg.zig");
 
 /// Solves a system of linear equations with a square coefficient matrix,
 /// defined as:
@@ -42,7 +44,7 @@ const meta = @import("../../../meta.zig");
 ///   `layout` is `col_major`, or `max(1, nrhs)` when `layout` is `row_major`.
 ///
 /// ## Returns
-/// `usize`: `int.highest(usize)` if successful, or `i` if `uᵢᵢ` is exactly
+/// `usize`: `numeric.highest(usize)` if successful, or `i` if `uᵢᵢ` is exactly
 /// zero.
 ///
 /// ## Errors
@@ -66,10 +68,10 @@ pub fn gesv(
         @compileError("zsl.linalg.lapack.gesv: a must be a many-item pointer to numerics, and b must be a mutable many-item pointer to numerics, got \n\ta: " ++
             @typeName(A) ++ "\n\tb: " ++ @typeName(B) ++ "\n");
 
-    if (lda < int.max(1, n) or ldb < int.max(1, if (layout == .col_major) n else nrhs))
+    if (lda < numeric.max(1, n) or ldb < numeric.max(1, if (layout == .col_major) n else nrhs))
         return linalg.lapack.Error.InvalidArgument;
 
-    var info = int.highest(usize);
+    var info = numeric.highest(usize);
 
     // Quick return if possible.
     if (n == 0 or nrhs == 0)
@@ -85,7 +87,7 @@ pub fn gesv(
         ipiv,
     ) catch unreachable;
 
-    if (info == int.highest(usize)) {
+    if (info == numeric.highest(usize)) {
         // Solve the system `A X = B`, overwriting `B` with `X`.
         linalg.lapack.getrs(
             layout,

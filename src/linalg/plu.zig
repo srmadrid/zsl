@@ -1,3 +1,7 @@
+//! LU factorization with partial (row) pivoting, `A = P L U`, where `P` is a
+//! permutation matrix, `L` is unit lower triangular (trapezoidal if
+//! `rows > cols`) and `U` is upper triangular (trapezoidal if `rows < cols`).
+
 pub const Static = @import("plu/static.zig").Static;
 pub const Dense = @import("plu/dense.zig").Dense;
 // pub const Sparse = @import("plu/sparse.zig");

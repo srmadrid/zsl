@@ -1,10 +1,9 @@
-const std = @import("std");
-
-const int = @import("../../../int.zig");
-const linalg = @import("../../../linalg.zig");
 const meta = @import("../../../meta.zig");
-const numeric = @import("../../../numeric.zig");
 const thread = @import("../../../thread.zig");
+
+const numeric = @import("../../../numeric.zig");
+
+const linalg = @import("../../../linalg.zig");
 
 pub fn Asum(X: type) type {
     comptime if (!meta.isManyItemPointer(X) or !meta.isNumeric(meta.Child(X)))
@@ -126,7 +125,7 @@ pub fn asumParallel(n: usize, x: anytype, incx: isize, pool: *thread.Pool) !lina
     );
 
     var sum = numeric.cast(meta.Accumulator(linalg.blas.Asum(X)), 0);
-    for (0..int.min(pool.idCount(), thread.max_workers)) |i| {
+    for (0..numeric.min(pool.idCount(), thread.max_workers)) |i| {
         numeric.addInto(&sum, sum, sums[i]);
     }
 
@@ -136,13 +135,13 @@ pub fn asumParallel(n: usize, x: anytype, incx: isize, pool: *thread.Pool) !lina
 fn k_asum(n: usize, x: anytype, incx: isize) meta.Accumulator(linalg.blas.Asum(@TypeOf(x))) {
     const X: type = @TypeOf(x);
 
-    const unroll = 2 * (std.simd.suggestVectorLength(meta.Accumulator(linalg.blas.Asum(X))) orelse 2);
+    const unroll = 2 * (meta.suggestVectorLength(meta.Accumulator(linalg.blas.Asum(X))) orelse 2);
 
     var sums: [unroll]meta.Accumulator(linalg.blas.Asum(X)) = @splat(numeric.cast(meta.Accumulator(linalg.blas.Asum(X)), 0));
 
     if (incx == 1) {
         var i: usize = 0;
-        while (i < (n / unroll) * unroll) : (i += unroll) {
+        while (i + unroll <= n) : (i += unroll) {
             inline for (0..unroll) |u| {
                 // sums[u] += abs1(x[i + u])
                 numeric.addInto(
@@ -164,7 +163,7 @@ fn k_asum(n: usize, x: anytype, incx: isize) meta.Accumulator(linalg.blas.Asum(@
     } else {
         var ix: isize = if (incx < 0) (-numeric.cast(isize, n) + 1) * incx else 0;
         var i: usize = 0;
-        while (i < (n / unroll) * unroll) : (i += unroll) {
+        while (i + unroll <= n) : (i += unroll) {
             inline for (0..unroll) |u| {
                 // sums[u] += abs1(x[ix + u * incx])
                 numeric.addInto(

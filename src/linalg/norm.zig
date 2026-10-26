@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const meta = @import("../meta.zig");
+
 const numeric = @import("../numeric.zig");
 
 const linalg = @import("../linalg.zig");

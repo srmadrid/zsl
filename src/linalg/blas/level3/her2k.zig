@@ -1,13 +1,9 @@
-const std = @import("std");
-
-const options = @import("options");
-
-const int = @import("../../../int.zig");
-const linalg = @import("../../../linalg.zig");
-const matrix = @import("../../../matrix.zig");
 const meta = @import("../../../meta.zig");
+
 const numeric = @import("../../../numeric.zig");
-const thread = @import("../../../thread.zig");
+const matrix = @import("../../../matrix.zig");
+
+const linalg = @import("../../../linalg.zig");
 
 /// Performs a Hermitian rank-`2k` update defined as:
 ///
@@ -99,7 +95,7 @@ pub fn her2k(
     const ncolab: usize = if (transab == .no_trans) k else n;
 
     if (layout == .col_major) {
-        if (transab == .trans or transab == .conj_no_trans or lda < int.max(1, nrowab) or ldb < int.max(1, nrowab) or ldc < int.max(1, n))
+        if (transab == .trans or transab == .conj_no_trans or lda < numeric.max(1, nrowab) or ldb < numeric.max(1, nrowab) or ldc < numeric.max(1, n))
             return linalg.blas.Error.InvalidArgument;
 
         // Quick return if possible.
@@ -129,7 +125,7 @@ pub fn her2k(
 
         return k_her2k(uplo, transab, n, k, alpha, a, lda, b, ldb, beta, c, ldc);
     } else {
-        if (transab == .trans or transab == .conj_no_trans or lda < int.max(1, ncolab) or ldb < int.max(1, ncolab) or ldc < int.max(1, n))
+        if (transab == .trans or transab == .conj_no_trans or lda < numeric.max(1, ncolab) or ldb < numeric.max(1, ncolab) or ldc < numeric.max(1, n))
             return linalg.blas.Error.InvalidArgument;
 
         // Quick return if possible.

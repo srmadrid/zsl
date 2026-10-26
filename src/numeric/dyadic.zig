@@ -1,10 +1,9 @@
 //! Namespace for dyadic operations.
 
-const dyadic = @This();
-
 const std = @import("std");
 
 const meta = @import("../meta.zig");
+
 const numeric = @import("../numeric.zig");
 
 /// Arbitrary-precision dyadic type.
@@ -12,7 +11,7 @@ pub fn Dyadic(mantissa_bits: u16, exponent_bits: u16) type {
     if (mantissa_bits == 0 or exponent_bits == 0 or
         mantissa_bits >= numeric.highest(u16) / 2 or exponent_bits >= numeric.highest(u16) / 2)
         @compileError(std.fmt.comptimePrint(
-            "zsl.Dyadic: both mantissa_bits and exponent_bits must be non-zero and less than {}, got\n\tmantissa_bits: {}\n\texponent_bits: {}\n",
+            "zsl.numeric.Dyadic: both mantissa_bits and exponent_bits must be non-zero and less than {}, got\n\tmantissa_bits: {}\n\texponent_bits: {}\n",
             .{ numeric.highest(u16) / 2, mantissa_bits, exponent_bits },
         ));
 
@@ -26,9 +25,9 @@ pub fn Dyadic(mantissa_bits: u16, exponent_bits: u16) type {
 
         pub const Accumulator = blk: {
             if (mantissa_bits <= 16)
-                break :blk Dyadic(32, exponent_bits)
+                break :blk numeric.Dyadic(32, exponent_bits)
             else
-                break :blk Dyadic(mantissa_bits, exponent_bits);
+                break :blk numeric.Dyadic(mantissa_bits, exponent_bits);
         };
 
         pub const Mantissa = @Int(.unsigned, mantissa_bits);
@@ -44,20 +43,24 @@ pub fn Dyadic(mantissa_bits: u16, exponent_bits: u16) type {
         ///
         /// ## Returns
         /// `Dyadic(mantissa_bits, exponent_bits)`: The new dyadic.
-        pub fn initValue(value: anytype) Dyadic(mantissa_bits, exponent_bits) {
+        pub fn initValue(value: anytype) numeric.Dyadic(mantissa_bits, exponent_bits) {
             const V: type = @TypeOf(value);
 
             comptime if (!meta.isNumeric(V))
-                @compileError("zsl.Dyadic(mantissa_bits, exponent_bits).initValue: value must be a numeric, got \n\tvalue: " ++ @typeName(V) ++ "\n");
+                @compileError("zsl.numeric.Dyadic(mantissa_bits, exponent_bits).initValue: value must be a numeric, got \n\tvalue: " ++ @typeName(V) ++ "\n");
 
             switch (comptime meta.numericType(V)) {
                 .bool => return if (value)
-                    numeric.cast(Dyadic(mantissa_bits, exponent_bits), 1)
+                    initValue(1)
                 else
-                    numeric.cast(Dyadic(mantissa_bits, exponent_bits), 0),
+                    initValue(0),
                 .int => {
                     if (value == 0)
-                        return numeric.cast(Dyadic(mantissa_bits, exponent_bits), 0);
+                        return .{
+                            .mantissa = 0,
+                            .exponent = numeric.lowest(Exponent),
+                            .positive = true,
+                        };
 
                     const UV = @Int(.unsigned, numeric.bitSize(value));
                     const abs_value = numeric.cast(UV, @abs(value));
@@ -120,7 +123,7 @@ pub fn Dyadic(mantissa_bits: u16, exponent_bits: u16) type {
                 },
                 .float => {
                     comptime if (V == f80)
-                        @compileError("zsl.Dyadic(mantissa_bits, exponent_bits).initValue: f80 not yet supported");
+                        @compileError("zsl.numeric.Dyadic(mantissa_bits, exponent_bits).initValue: f80 not yet supported");
 
                     const Bits = @Int(.unsigned, @typeInfo(V).float.bits);
                     const bits: Bits = @bitCast(value);
@@ -138,7 +141,7 @@ pub fn Dyadic(mantissa_bits: u16, exponent_bits: u16) type {
                     //NaN / Inf check
                     if (biased_exp == exp_mask) {
                         if (frac != 0)
-                            return numeric.nan(Dyadic(mantissa_bits, exponent_bits));
+                            return numeric.nan(numeric.Dyadic(mantissa_bits, exponent_bits));
 
                         return .{
                             .mantissa = 0,
@@ -231,26 +234,26 @@ pub fn Dyadic(mantissa_bits: u16, exponent_bits: u16) type {
                         .positive = positive,
                     };
                 },
-                .dyadic => @compileError("zsl.Dyadic(mantissa_bits, exponent_bits).initValue: dyadics not yet supported"),
-                .complex => return initValue(value.re),
-                .custom => return numeric.cast(Dyadic(mantissa_bits, exponent_bits), value),
+                .dyadic => @compileError("zsl.numeric.Dyadic(mantissa_bits, exponent_bits).initValue: dyadics not yet supported"),
+                .complex => return initValue(numeric.re(value)),
+                .custom => return numeric.cast(numeric.Dyadic(mantissa_bits, exponent_bits), value),
             }
         }
 
-        pub fn toFloat(self: Dyadic(mantissa_bits, exponent_bits), comptime Float: type) Float {
+        pub fn toFloat(self: numeric.Dyadic(mantissa_bits, exponent_bits), comptime Float: type) Float {
             comptime if (!meta.isNumeric(Float) or meta.numericType(Float) != .float)
-                @compileError("zsl.Dyadic(mantissa_bits, exponent_bits).toFloat: Float must be a float type, got \n\tFloat = " ++ @typeName(Float) ++ "\n");
+                @compileError("zsl.numeric.Dyadic(mantissa_bits, exponent_bits).toFloat: Float must be a float type, got \n\tFloat = " ++ @typeName(Float) ++ "\n");
 
             comptime if (Float == f80)
-                @compileError("zsl.Dyadic(mantissa_bits, exponent_bits).toFloat: f80 not yet supported");
+                @compileError("zsl.numeric.Dyadic(mantissa_bits, exponent_bits).toFloat: f80 not yet supported");
 
-            if (self.isNan())
+            if (numeric.isNan(self))
                 return numeric.nan(Float);
 
-            if (self.isInf())
+            if (numeric.isInf(self))
                 return if (self.positive) numeric.inf(Float) else -numeric.inf(Float);
 
-            if (self.isZero())
+            if (numeric.isZero(self))
                 return if (self.positive) 0.0 else -0.0;
 
             const f_mantissa_bits = comptime std.math.floatMantissaBits(Float);
@@ -331,6 +334,19 @@ pub fn Dyadic(mantissa_bits: u16, exponent_bits: u16) type {
             const float_bits: Bits = (sign_bit << (f_mantissa_bits + f_exponent_bits)) | (exp_field << f_mantissa_bits) | frac;
 
             return @bitCast(float_bits);
+        }
+
+        /// Formats the dyadic through its nearest `f64` (or `f128` when the
+        /// mantissa does not fit in an `f64`). Used by `std.Io.Writer` for the
+        /// `{d}`, `{e}` and `{E}` specifiers.
+        pub fn formatNumber(self: numeric.Dyadic(mantissa_bits, exponent_bits), w: *std.Io.Writer, options: std.fmt.Number) std.Io.Writer.Error!void {
+            const Float = if (mantissa_bits <= 53) f64 else f128;
+            return w.printFloat(self.toFloat(Float), options);
+        }
+
+        /// Formats the dyadic with default options (`{f}`).
+        pub fn format(self: numeric.Dyadic(mantissa_bits, exponent_bits), w: *std.Io.Writer) std.Io.Writer.Error!void {
+            return self.formatNumber(w, .{});
         }
     };
 }

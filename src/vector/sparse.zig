@@ -1,8 +1,8 @@
 const std = @import("std");
 
 const meta = @import("../meta.zig");
-const numeric = @import("../numeric.zig");
 
+const numeric = @import("../numeric.zig");
 const vector = @import("../vector.zig");
 
 const utils = @import("utils.zig");
@@ -115,7 +115,7 @@ pub fn Sparse(N: type) type {
         ///
         /// ## Returns
         /// `void`
-        pub fn deinit(self: *Sparse(N), allocator: std.mem.Allocator) void {
+        pub fn deinit(self: *vector.Sparse(N), allocator: std.mem.Allocator) void {
             if (self.flags.owns_data) {
                 allocator.free(self.data[0..self._dlen]);
                 allocator.free(self.idx[0..self._ilen]);

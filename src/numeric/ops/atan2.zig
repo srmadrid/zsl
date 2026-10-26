@@ -1,4 +1,7 @@
+const std = @import("std");
+
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
 pub fn Atan2(Y: type, X: type) type {
@@ -109,20 +112,20 @@ pub fn atan2(y: anytype, x: anytype) numeric.Atan2(@TypeOf(y), @TypeOf(x)) {
         .bool => switch (comptime meta.numericType(X)) {
             .bool => unreachable,
             .int => unreachable,
-            .float => return @import("../float/atan2.zig").atan2(numeric.cast(R, y), numeric.cast(R, x)),
+            .float => return std.math.atan2(numeric.cast(R, y), numeric.cast(R, x)),
             .dyadic => @compileError("zsl.numeric.atan2: not implemented for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ " yet."),
             .complex => @compileError("zsl.numeric.atan2: not implemented for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ " yet."),
             .custom => unreachable,
         },
         .int => switch (comptime meta.numericType(X)) {
             .bool, .int => unreachable,
-            .float => return @import("../float/atan2.zig").atan2(numeric.cast(R, y), numeric.cast(R, x)),
+            .float => return std.math.atan2(numeric.cast(R, y), numeric.cast(R, x)),
             .dyadic => @compileError("zsl.numeric.atan2: not implemented for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ " yet."),
             .complex => @compileError("zsl.numeric.atan2: not implemented for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ " yet."),
             .custom => unreachable,
         },
         .float => switch (comptime meta.numericType(X)) {
-            .bool, .int, .float => return @import("../float/atan2.zig").atan2(numeric.cast(R, y), numeric.cast(R, x)),
+            .bool, .int, .float => return std.math.atan2(numeric.cast(R, y), numeric.cast(R, x)),
             .dyadic => @compileError("zsl.numeric.atan2: not implemented for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ " yet."),
             .complex => @compileError("zsl.numeric.atan2: not implemented for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ " yet."),
             .custom => unreachable,

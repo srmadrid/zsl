@@ -1,102 +1,121 @@
-const std = @import("std");
+const meta = @import("../../../meta.zig");
 
-const types = @import("../../types.zig");
-const ops = @import("../../ops.zig");
-const constants = @import("../../constants.zig");
-const int = @import("../../int.zig");
-const float = @import("../../float.zig");
+const numeric = @import("../../../numeric.zig");
+const matrix = @import("../../../matrix.zig");
 
-const linalg = @import("../../linalg.zig");
-const blas = @import("../blas.zig");
-const lapack = @import("../lapack.zig");
-const Order = types.Order;
-const Direction = lapack.Direction;
-const Storage = lapack.Storage;
+const linalg = @import("../../../linalg.zig");
 
 const utils = @import("../utils.zig");
 
+/// Generates an `m × n` matrix `Q` with orthonormal columns, which is defined
+/// as the first `n` columns of a product of `k` elementary reflectors of order
+/// `m`:
+///
+/// ```zig
+/// Q = H₁ H₂ ⋯ Hₖ,
+/// ```
+///
+/// as returned by `linalg.lapack.geqrf` or `linalg.lapack.geqr2`. This is the
+/// unblocked algorithm; for real numerics it computes the same as LAPACK's
+/// `org2r`, and for complex numerics the same as `ung2r`.
+///
+/// ## Signature
+/// ```zig
+/// linalg.lapack.ung2r(layout: matrix.Layout, m: usize, n: usize, k: usize, a: [*]A, lda: usize, tau: [*]const Ta, work: [*]W) !void
+/// ```
+///
+/// ## Arguments
+/// * `layout` (`matrix.Layout`): Specifies whether two-dimensional array
+///   storage is col-major or row-major.
+/// * `m` (`usize`): Specifies the number of rows of `Q`.
+/// * `n` (`usize`): Specifies the number of columns of `Q`. Must satisfy
+///   `n ≤ m`.
+/// * `k` (`usize`): Specifies the number of elementary reflectors whose
+///   product defines `Q`. Must satisfy `k ≤ n`.
+/// * `a` (`anytype`): Mutable many-item pointer, size at least `lda * n` when
+///   `layout` is `col_major`, or `lda * m` when `layout` is `row_major`. On
+///   entry, the `i`-th column must contain the vector which defines the
+///   elementary reflector `Hᵢ`, as returned by `linalg.lapack.geqrf`. On exit,
+///   contains `Q`.
+/// * `lda` (`usize`): Specifies the leading dimension of `a`. Must be greater
+///   than or equal to `max(1, m)` when `layout` is `col_major`, or `max(1, n)`
+///   when `layout` is `row_major`.
+/// * `tau` (`anytype`): Many-item pointer, size at least `k`, containing the
+///   scalar factors of the elementary reflectors.
+/// * `work` (`anytype`): Mutable many-item pointer, size at least `max(1, n)`.
+///
+/// ## Returns
+/// `void`
+///
+/// ## Errors
+/// * `linalg.lapack.Error.InvalidArgument`: If `n > m`, `k > n`, or `lda` is
+///   too small.
 pub fn ung2r(
-    order: Order,
-    m: i32,
-    n: i32,
-    k: i32,
+    layout: matrix.Layout,
+    m: usize,
+    n: usize,
+    k: usize,
     a: anytype,
-    lda: i32,
+    lda: usize,
     tau: anytype,
     work: anytype,
-    ctx: anytype,
 ) !void {
-    if (m < 0 or n < 0 or n > m or k < 0 or k > n or lda < int.max(1, if (order == .col_major) m else n))
-        return lapack.Error.InvalidArgument;
+    const A: type = @TypeOf(a);
+    const Ta: type = @TypeOf(tau);
+
+    comptime if (!meta.isManyItemPointer(A) or meta.isConstPointer(A) or !meta.isNumeric(meta.Child(A)) or
+        !meta.isManyItemPointer(Ta) or !meta.isNumeric(meta.Child(Ta)))
+        @compileError("zsl.linalg.lapack.ung2r: a must be a mutable many-item pointer to numerics, and tau must be a many-item pointer to numerics, got \n\ta: " ++ @typeName(A) ++ "\n\ttau: " ++ @typeName(Ta) ++ "\n");
+
+    if (n > m or k > n or lda < numeric.max(1, if (layout == .col_major) m else n))
+        return linalg.lapack.Error.InvalidArgument;
 
     if (n == 0)
         return;
 
-    // Initialise columns k+1:n to columns of the unit matrix
-    var j: i32 = k;
-    while (j < n) : (j += 1) {
-        var l: i32 = 0;
-        while (l < m) : (l += 1) {
-            try ops.set(
-                &a[utils.index(order, l, j, lda)],
-                0,
-                ctx,
-            );
+    // Initialise columns `k..n` to columns of the unit matrix.
+    for (k..n) |j| {
+        for (0..m) |l| {
+            numeric.set(&a[utils.index(layout, l, j, lda)], 0);
         }
 
-        try ops.set(
-            &a[utils.index(order, j, j, lda)],
-            1,
-            ctx,
-        );
+        numeric.set(&a[utils.index(layout, j, j, lda)], 1);
     }
 
-    var i: i32 = k - 1;
-    while (i >= 0) : (i -= 1) {
-        // Apply h(i) to a(i:m,i:n) from the left
+    var i: usize = k;
+    while (i > 0) {
+        i -= 1;
+
+        // Apply `Hᵢ` to `A[i..m, i..n]` from the left.
         if (i < n - 1) {
-            try lapack.larf1f(
-                order,
+            linalg.lapack.larf1f(
+                layout,
                 .left,
                 m - i,
                 n - i - 1,
-                a + utils.index(order, i, i, lda),
-                utils.col_ld(order, lda),
-                tau[types.scast(u32, i)],
-                a + utils.index(order, i, i + 1, lda),
+                a + utils.index(layout, i, i, lda),
+                utils.col_ld(layout, lda),
+                tau[i],
+                a + utils.index(layout, i, i + 1, lda),
                 lda,
                 work,
-                ctx,
-            );
+            ) catch unreachable;
         }
 
         if (i < m - 1) {
-            try blas.scal(
+            linalg.blas.scal(
                 m - i - 1,
-                try ops.neg(tau[types.scast(u32, i)], ctx),
-                a + utils.index(order, i + 1, i, lda),
-                utils.col_ld(order, lda),
-                ctx,
-            );
+                numeric.neg(tau[i]),
+                a + utils.index(layout, i + 1, i, lda),
+                numeric.cast(isize, utils.col_ld(layout, lda)),
+            ) catch unreachable;
         }
 
-        try ops.sub_(
-            &a[utils.index(order, i, i, lda)],
-            1,
-            tau[types.scast(u32, i)],
-            ctx,
-        );
+        numeric.set(&a[utils.index(layout, i, i, lda)], numeric.sub(1, tau[i]));
 
-        // set a(1:i-1,i) to zero
-        var l: i32 = 0;
-        while (l < i) : (l += 1) {
-            try ops.set(
-                &a[utils.index(order, l, i, lda)],
-                0,
-                ctx,
-            );
+        // Set `A[0..i, i]` to zero.
+        for (0..i) |l| {
+            numeric.set(&a[utils.index(layout, l, i, lda)], 0);
         }
     }
-
-    return;
 }

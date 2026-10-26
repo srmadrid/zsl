@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
 /// Coerces any two numeric types to the smallest type that can represent all
@@ -152,7 +153,7 @@ pub fn Coerce(comptime X: type, comptime Y: type) type {
                 if (Y == comptime_float)
                     return FX;
 
-                return Coerce(FX, Y);
+                return numeric.Coerce(FX, Y);
             },
             .dyadic => {
                 if (X == comptime_int)
@@ -160,17 +161,17 @@ pub fn Coerce(comptime X: type, comptime Y: type) type {
 
                 const xinfo = @typeInfo(X);
 
-                return @import("../dyadic.zig").Dyadic(
+                return numeric.Dyadic(
                     numeric.max(xinfo.int.bits, @typeInfo(Y.Mantissa).int.bits),
                     @typeInfo(Y.Exponent).int.bits,
                 );
             },
-            .complex => return @import("../complex.zig").Complex(numeric.Coerce(X, meta.Scalar(Y))),
+            .complex => return numeric.Complex(numeric.Coerce(X, meta.Scalar(Y))),
             .custom => unreachable,
         },
         .float => switch (comptime meta.numericType(Y)) {
             .bool => return X,
-            .int => return Coerce(Y, X),
+            .int => return numeric.Coerce(Y, X),
             .float => {
                 if (X == comptime_float)
                     return Y;
@@ -193,33 +194,33 @@ pub fn Coerce(comptime X: type, comptime Y: type) type {
                 const x_mantissa_bits = std.math.floatMantissaBits(X) + 1;
                 const x_exponent_bits = std.math.floatExponentBits(X);
 
-                return @import("../dyadic.zig").Dyadic(
+                return numeric.Dyadic(
                     numeric.max(x_mantissa_bits, @typeInfo(Y.Mantissa).int.bits),
                     numeric.max(x_exponent_bits, @typeInfo(Y.Exponent).int.bits),
                 );
             },
-            .complex => return @import("../complex.zig").Complex(numeric.Coerce(X, meta.Scalar(Y))),
+            .complex => return numeric.Complex(numeric.Coerce(X, meta.Scalar(Y))),
             .custom => unreachable,
         },
         .dyadic => switch (comptime meta.numericType(Y)) {
             .bool => return X,
-            .int => return Coerce(Y, X),
-            .float => return Coerce(Y, X),
+            .int => return numeric.Coerce(Y, X),
+            .float => return numeric.Coerce(Y, X),
             .dyadic => {
-                return @import("../dyadic.zig").Dyadic(
+                return numeric.Dyadic(
                     numeric.max(@typeInfo(X.Mantissa).int.bits, @typeInfo(Y.Mantissa).int.bits),
                     numeric.max(@typeInfo(X.Exponent).int.bits, @typeInfo(Y.Exponent).int.bits),
                 );
             },
-            .complex => return @import("../complex.zig").Complex(numeric.Coerce(X, meta.Scalar(Y))),
+            .complex => return numeric.Complex(numeric.Coerce(X, meta.Scalar(Y))),
             .custom => unreachable,
         },
         .complex => switch (comptime meta.numericType(Y)) {
             .bool => X,
-            .int => return @import("../complex.zig").Complex(numeric.Coerce(meta.Scalar(X), Y)),
-            .float => return @import("../complex.zig").Complex(numeric.Coerce(meta.Scalar(X), Y)),
-            .dyadic => return @import("../complex.zig").Complex(numeric.Coerce(meta.Scalar(X), Y)),
-            .complex => return @import("../complex.zig").Complex(numeric.Coerce(meta.Scalar(X), meta.Scalar(Y))),
+            .int => return numeric.Complex(numeric.Coerce(meta.Scalar(X), Y)),
+            .float => return numeric.Complex(numeric.Coerce(meta.Scalar(X), Y)),
+            .dyadic => return numeric.Complex(numeric.Coerce(meta.Scalar(X), Y)),
+            .complex => return numeric.Complex(numeric.Coerce(meta.Scalar(X), meta.Scalar(Y))),
             .custom => unreachable,
         },
         .custom => unreachable,

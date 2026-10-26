@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const meta = @import("../meta.zig");
+
 const numeric = @import("../numeric.zig");
 
 pub fn writeSuperscript(writer: *std.Io.Writer, value: usize) !void {
@@ -16,8 +17,7 @@ pub fn writeSuperscript(writer: *std.Io.Writer, value: usize) !void {
 }
 
 pub fn format(formatter: anytype, comptime num_fmt: []const u8, degree: usize, writer: *std.Io.Writer) !void {
-    const gap_size: usize = 2;
-    const gap_str = " " ** gap_size ++ "+" ++ " " ** gap_size;
+    const gap_str = "  +  ";
 
     try writer.writeAll("          ");
 

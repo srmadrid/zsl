@@ -1,9 +1,8 @@
-const std = @import("std");
-
 const meta = @import("../../../meta.zig");
+
 const numeric = @import("../../../numeric.zig");
 
-const arrutils = @import("../../utils.zig");
+const utils = @import("../../utils.zig");
 
 pub fn apply1IntoUnchecked(o: anytype, x: anytype, comptime opInto: anytype) void {
     return switch (x.flags.noconj) {
@@ -49,7 +48,7 @@ fn stridedLoop(
     const O = meta.Child(@TypeOf(o));
 
     if (comptime level == O.ndim) {
-        const x_ptr = arrutils.getPtr(x.data, x_offset);
+        const x_ptr = utils.getPtr(x.data, x_offset);
 
         opInto(
             &o.data[o_offset],

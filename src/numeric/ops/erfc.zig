@@ -1,4 +1,5 @@
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
 pub fn Erfc(X: type) type {
@@ -57,7 +58,7 @@ pub fn erfc(x: anytype) numeric.Erfc(@TypeOf(x)) {
     switch (comptime meta.numericType(X)) {
         .bool => unreachable,
         .int => unreachable,
-        .float => return @import("../float/erfc.zig").erfc(x),
+        .float => return @import("erfc/float.zig").erfc(x),
         .dyadic => @compileError("zsl.numeric.erfc: not implemented for " ++ @typeName(X) ++ " yet."),
         .complex => @compileError("zsl.numeric.erfc: not implemented for " ++ @typeName(X) ++ " yet."),
         .custom => {

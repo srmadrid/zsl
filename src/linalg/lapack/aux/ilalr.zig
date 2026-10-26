@@ -1,8 +1,6 @@
-const int = @import("../../../int.zig");
-const linalg = @import("../../../linalg.zig");
-const matrix = @import("../../../matrix.zig");
-const meta = @import("../../../meta.zig");
 const numeric = @import("../../../numeric.zig");
+const matrix = @import("../../../matrix.zig");
+
 const utils = @import("../utils.zig");
 
 pub fn ilalr(
@@ -29,7 +27,7 @@ pub fn ilalr(
             while (i > 0) {
                 i -= 1;
 
-                if (numeric.ne(a[utils.index(layout, int.max(0, i), j, lda)], 0)) {
+                if (numeric.ne(a[utils.index(layout, numeric.max(0, i), j, lda)], 0)) {
                     result = i + 1;
                     break;
                 }

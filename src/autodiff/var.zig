@@ -1,12 +1,10 @@
-const std = @import("std");
-
 const meta = @import("../meta.zig");
+
 const numeric = @import("../numeric.zig");
 
-const int = @import("../int.zig");
-
 const autodiff = @import("../autodiff.zig");
-const stats = @import("../stats.zig");
+
+const @"var" = @This();
 
 pub fn isVar(comptime T: type) bool {
     return switch (comptime @typeInfo(T)) {
@@ -57,15 +55,15 @@ pub fn Var(N: type) type {
         pub const is_complex = meta.isComplex(N);
         pub const is_unsigned = meta.isUnsigned(N);
 
-        pub const Accumulator = Var(meta.Accumulator(N));
-        pub const Real = Var(meta.Real(N));
+        pub const Accumulator = autodiff.Var(meta.Accumulator(N));
+        pub const Real = autodiff.Var(meta.Real(N));
         pub const Scalar = N;
 
-        pub fn init(tape: *autodiff.Tape(N), value: N) Var(N) {
+        pub fn init(tape: *autodiff.Tape(N), value: N) autodiff.Var(N) {
             const id = tape.pushAssumeCapacity(.{
                 .op = .@"var",
-                .left = int.highest(usize),
-                .right = int.highest(usize),
+                .left = numeric.highest(usize),
+                .right = numeric.highest(usize),
                 .val = value,
             });
 
@@ -73,95 +71,95 @@ pub fn Var(N: type) type {
         }
 
         // Basic operations
-        pub const Abs = autodiff.@"var".Abs;
-        pub const abs = autodiff.@"var".abs;
-        pub const Abs1 = autodiff.@"var".Abs1;
-        pub const abs1 = autodiff.@"var".abs1;
-        pub const Abs2 = autodiff.@"var".Abs2;
-        pub const abs2 = autodiff.@"var".abs2;
-        pub const Neg = autodiff.@"var".Neg;
-        pub const neg = autodiff.@"var".neg;
-        pub const Re = autodiff.@"var".Re;
-        pub const re = autodiff.@"var".re;
-        pub const Im = autodiff.@"var".Im;
-        pub const im = autodiff.@"var".im;
-        pub const Conj = autodiff.@"var".Conj;
-        pub const conj = autodiff.@"var".conj;
-        pub const Sign = autodiff.@"var".Sign;
-        pub const sign = autodiff.@"var".sign;
+        pub const Abs = @"var".Abs;
+        pub const abs = @"var".abs;
+        pub const Abs1 = @"var".Abs1;
+        pub const abs1 = @"var".abs1;
+        pub const Abs2 = @"var".Abs2;
+        pub const abs2 = @"var".abs2;
+        pub const Neg = @"var".Neg;
+        pub const neg = @"var".neg;
+        pub const Re = @"var".Re;
+        pub const re = @"var".re;
+        pub const Im = @"var".Im;
+        pub const im = @"var".im;
+        pub const Conj = @"var".Conj;
+        pub const conj = @"var".conj;
+        pub const Sign = @"var".Sign;
+        pub const sign = @"var".sign;
 
         // Arithmetic operations
-        pub const Add = autodiff.@"var".Add;
-        pub const add = autodiff.@"var".add;
-        pub const Sub = autodiff.@"var".Sub;
-        pub const sub = autodiff.@"var".sub;
-        pub const Mul = autodiff.@"var".Mul;
-        pub const mul = autodiff.@"var".mul;
-        pub const Fma = autodiff.@"var".Fma;
-        pub const fma = autodiff.@"var".fma;
-        pub const Div = autodiff.@"var".Div;
-        pub const div = autodiff.@"var".div;
+        pub const Add = @"var".Add;
+        pub const add = @"var".add;
+        pub const Sub = @"var".Sub;
+        pub const sub = @"var".sub;
+        pub const Mul = @"var".Mul;
+        pub const mul = @"var".mul;
+        pub const Fma = @"var".Fma;
+        pub const fma = @"var".fma;
+        pub const Div = @"var".Div;
+        pub const div = @"var".div;
 
         // Comparison operations
         // pub const cmp = ops.cmp;
-        pub const eq = autodiff.@"var".eq;
-        pub const ne = autodiff.@"var".ne;
-        pub const lt = autodiff.@"var".lt;
-        pub const le = autodiff.@"var".le;
-        pub const gt = autodiff.@"var".gt;
-        pub const ge = autodiff.@"var".ge;
-        pub const Max = autodiff.@"var".Max;
-        pub const max = autodiff.@"var".max;
-        pub const Min = autodiff.@"var".Min;
-        pub const min = autodiff.@"var".min;
+        pub const eq = @"var".eq;
+        pub const ne = @"var".ne;
+        pub const lt = @"var".lt;
+        pub const le = @"var".le;
+        pub const gt = @"var".gt;
+        pub const ge = @"var".ge;
+        pub const Max = @"var".Max;
+        pub const max = @"var".max;
+        pub const Min = @"var".Min;
+        pub const min = @"var".min;
 
         // Exponential functions
-        pub const Exp = autodiff.@"var".Exp;
-        pub const exp = autodiff.@"var".exp;
-        pub const Ln = autodiff.@"var".Ln;
-        pub const ln = autodiff.@"var".ln;
+        pub const Exp = @"var".Exp;
+        pub const exp = @"var".exp;
+        pub const Ln = @"var".Ln;
+        pub const ln = @"var".ln;
 
         // Power functions
-        pub const Pow = autodiff.@"var".Pow;
-        pub const pow = autodiff.@"var".pow;
-        pub const Sqrt = autodiff.@"var".Sqrt;
-        pub const sqrt = autodiff.@"var".sqrt;
-        pub const Cbrt = autodiff.@"var".Cbrt;
-        pub const cbrt = autodiff.@"var".cbrt;
-        pub const Hypot = autodiff.@"var".Hypot;
-        pub const hypot = autodiff.@"var".hypot;
+        pub const Pow = @"var".Pow;
+        pub const pow = @"var".pow;
+        pub const Sqrt = @"var".Sqrt;
+        pub const sqrt = @"var".sqrt;
+        pub const Cbrt = @"var".Cbrt;
+        pub const cbrt = @"var".cbrt;
+        pub const Hypot = @"var".Hypot;
+        pub const hypot = @"var".hypot;
 
         // Trigonometric functions
-        pub const Sin = autodiff.@"var".Sin;
-        pub const sin = autodiff.@"var".sin;
-        pub const Cos = autodiff.@"var".Cos;
-        pub const cos = autodiff.@"var".cos;
-        pub const Tan = autodiff.@"var".Tan;
-        pub const tan = autodiff.@"var".tan;
-        pub const Asin = autodiff.@"var".Asin;
-        pub const asin = autodiff.@"var".asin;
-        pub const Acos = autodiff.@"var".Acos;
-        pub const acos = autodiff.@"var".acos;
-        pub const Atan = autodiff.@"var".Atan;
-        pub const atan = autodiff.@"var".atan;
-        pub const Atan2 = autodiff.@"var".Atan2;
-        pub const atan2 = autodiff.@"var".atan2;
+        pub const Sin = @"var".Sin;
+        pub const sin = @"var".sin;
+        pub const Cos = @"var".Cos;
+        pub const cos = @"var".cos;
+        pub const Tan = @"var".Tan;
+        pub const tan = @"var".tan;
+        pub const Asin = @"var".Asin;
+        pub const asin = @"var".asin;
+        pub const Acos = @"var".Acos;
+        pub const acos = @"var".acos;
+        pub const Atan = @"var".Atan;
+        pub const atan = @"var".atan;
+        pub const Atan2 = @"var".Atan2;
+        pub const atan2 = @"var".atan2;
 
         // Hyperbolic functions
-        pub const Sinh = autodiff.@"var".Sinh;
-        pub const sinh = autodiff.@"var".sinh;
-        pub const Cosh = autodiff.@"var".Cosh;
-        pub const cosh = autodiff.@"var".cosh;
-        pub const Tanh = autodiff.@"var".Tanh;
-        pub const tanh = autodiff.@"var".tanh;
-        pub const Asinh = autodiff.@"var".Asinh;
-        pub const asinh = autodiff.@"var".asinh;
-        pub const Acosh = autodiff.@"var".Acosh;
-        pub const acosh = autodiff.@"var".acosh;
-        pub const Atanh = autodiff.@"var".Atanh;
-        pub const atanh = autodiff.@"var".atanh;
+        pub const Sinh = @"var".Sinh;
+        pub const sinh = @"var".sinh;
+        pub const Cosh = @"var".Cosh;
+        pub const cosh = @"var".cosh;
+        pub const Tanh = @"var".Tanh;
+        pub const tanh = @"var".tanh;
+        pub const Asinh = @"var".Asinh;
+        pub const asinh = @"var".asinh;
+        pub const Acosh = @"var".Acosh;
+        pub const acosh = @"var".acosh;
+        pub const Atanh = @"var".Atanh;
+        pub const atanh = @"var".atanh;
 
-        pub fn backward(self: Var(N)) void {
+        pub fn backward(self: autodiff.Var(N)) void {
             switch (self) {
                 .constant => return,
                 .tracked => |t| {
@@ -241,7 +239,7 @@ pub fn Var(N: type) type {
                             },
                             .add => {
                                 // `d/dx (x + y) = 1`.
-                                if (node.left != int.highest(usize))
+                                if (node.left != numeric.highest(usize))
                                     numeric.addInto(
                                         &t.tape.nodes[node.left].grad,
                                         t.tape.nodes[node.left].grad,
@@ -249,7 +247,7 @@ pub fn Var(N: type) type {
                                     );
 
                                 // `d/dy (x + y) = 1`.
-                                if (node.right != int.highest(usize))
+                                if (node.right != numeric.highest(usize))
                                     numeric.addInto(
                                         &t.tape.nodes[node.right].grad,
                                         t.tape.nodes[node.right].grad,
@@ -258,7 +256,7 @@ pub fn Var(N: type) type {
                             },
                             .sub => {
                                 // `d/dx (x - y) = 1`.
-                                if (node.left != int.highest(usize))
+                                if (node.left != numeric.highest(usize))
                                     numeric.addInto(
                                         &t.tape.nodes[node.left].grad,
                                         t.tape.nodes[node.left].grad,
@@ -266,7 +264,7 @@ pub fn Var(N: type) type {
                                     );
 
                                 // `d/dy (x - y) = -1`.
-                                if (node.right != int.highest(usize))
+                                if (node.right != numeric.highest(usize))
                                     numeric.subInto(
                                         &t.tape.nodes[node.right].grad,
                                         t.tape.nodes[node.right].grad,
@@ -403,7 +401,7 @@ pub fn Var(N: type) type {
                             },
                             .hypot => {
                                 // `d/dx hypot(x, y) = x / hypot(x, y) = x / node.val`.
-                                if (node.left != int.highest(usize))
+                                if (node.left != numeric.highest(usize))
                                     numeric.addInto(
                                         &t.tape.nodes[node.left].grad,
                                         t.tape.nodes[node.left].grad,
@@ -414,7 +412,7 @@ pub fn Var(N: type) type {
                                     );
 
                                 // `d/dy hypot(x, y) = y / hypot(x, y) = y / node.val`.
-                                if (node.right != int.highest(usize))
+                                if (node.right != numeric.highest(usize))
                                     numeric.addInto(
                                         &t.tape.nodes[node.right].grad,
                                         t.tape.nodes[node.right].grad,
@@ -638,28 +636,28 @@ pub fn Var(N: type) type {
             }
         }
 
-        pub fn getVal(self: Var(N)) N {
+        pub fn getVal(self: autodiff.Var(N)) N {
             switch (self) {
                 .constant => |c| return c,
                 .tracked => |t| return t.tape.nodes[t.id].val,
             }
         }
 
-        pub fn setVal(self: *Var(N), val: N) void {
+        pub fn setVal(self: *autodiff.Var(N), val: N) void {
             switch (self.*) {
                 .constant => self.constant = val,
                 .tracked => |t| t.tape.nodes[t.id].val = val,
             }
         }
 
-        pub fn getGrad(self: Var(N)) N {
+        pub fn getGrad(self: autodiff.Var(N)) N {
             switch (self) {
                 .constant => return numeric.cast(N, 1),
                 .tracked => |t| return t.tape.nodes[t.id].grad,
             }
         }
 
-        pub fn setGrad(self: *Var(N), grad: N) void {
+        pub fn setGrad(self: *autodiff.Var(N), grad: N) void {
             switch (self.*) {
                 .constant => {},
                 .tracked => |t| t.tape.nodes[t.id].grad = grad,
@@ -684,19 +682,19 @@ pub fn Var(N: type) type {
     };
 }
 
-pub fn Abs(comptime X: type) type {
+fn Abs(comptime X: type) type {
     comptime if (!meta.isNumeric(X) or !isVar(X))
         @compileError("zsl.autodiff.@\"var\".Abs: X must be a var type, got\n\tX = " ++ @typeName(X) ++ "\n");
 
     return X;
 }
 
-pub fn abs(x: anytype) autodiff.@"var".Abs(@TypeOf(x)) {
+fn abs(x: anytype) Abs(@TypeOf(x)) {
     const X: type = @TypeOf(x);
 
     switch (x) {
         .constant => |cx| {
-            var result: autodiff.@"var".Abs(X) = .{ .constant = undefined };
+            var result: Abs(X) = .{ .constant = undefined };
 
             numeric.absInto(&result.constant, cx);
 
@@ -706,7 +704,7 @@ pub fn abs(x: anytype) autodiff.@"var".Abs(@TypeOf(x)) {
             var node: autodiff.Tape(meta.Scalar(X)).Node = .{
                 .op = .abs,
                 .left = tx.id,
-                .right = int.highest(usize),
+                .right = numeric.highest(usize),
                 .val = undefined,
             };
 
@@ -722,19 +720,19 @@ pub fn abs(x: anytype) autodiff.@"var".Abs(@TypeOf(x)) {
     }
 }
 
-pub fn Abs1(comptime X: type) type {
+fn Abs1(comptime X: type) type {
     comptime if (!meta.isNumeric(X) or !isVar(X))
         @compileError("zsl.autodiff.@\"var\".Abs1: X must be a var type, got\n\tX = " ++ @typeName(X) ++ "\n");
 
     return X;
 }
 
-pub fn abs1(x: anytype) autodiff.@"var".Abs1(@TypeOf(x)) {
+fn abs1(x: anytype) Abs1(@TypeOf(x)) {
     const X: type = @TypeOf(x);
 
     switch (x) {
         .constant => |cx| {
-            var result: autodiff.@"var".Abs1(X) = .{ .constant = undefined };
+            var result: Abs1(X) = .{ .constant = undefined };
 
             numeric.abs1Into(&result.constant, cx);
 
@@ -744,7 +742,7 @@ pub fn abs1(x: anytype) autodiff.@"var".Abs1(@TypeOf(x)) {
             var node: autodiff.Tape(meta.Scalar(X)).Node = .{
                 .op = .abs1,
                 .left = tx.id,
-                .right = int.highest(usize),
+                .right = numeric.highest(usize),
                 .val = undefined,
             };
 
@@ -760,19 +758,19 @@ pub fn abs1(x: anytype) autodiff.@"var".Abs1(@TypeOf(x)) {
     }
 }
 
-pub fn Abs2(comptime X: type) type {
+fn Abs2(comptime X: type) type {
     comptime if (!meta.isNumeric(X) or !isVar(X))
         @compileError("zsl.autodiff.@\"var\".Abs2: X must be a var type, got\n\tX = " ++ @typeName(X) ++ "\n");
 
     return X;
 }
 
-pub fn abs2(x: anytype) autodiff.@"var".Abs2(@TypeOf(x)) {
+fn abs2(x: anytype) Abs2(@TypeOf(x)) {
     const X: type = @TypeOf(x);
 
     switch (x) {
         .constant => |cx| {
-            var result: autodiff.@"var".Abs2(X) = .{ .constant = undefined };
+            var result: Abs2(X) = .{ .constant = undefined };
 
             numeric.abs2Into(&result.constant, cx);
 
@@ -782,7 +780,7 @@ pub fn abs2(x: anytype) autodiff.@"var".Abs2(@TypeOf(x)) {
             var node: autodiff.Tape(meta.Scalar(X)).Node = .{
                 .op = .abs2,
                 .left = tx.id,
-                .right = int.highest(usize),
+                .right = numeric.highest(usize),
                 .val = undefined,
             };
 
@@ -798,19 +796,19 @@ pub fn abs2(x: anytype) autodiff.@"var".Abs2(@TypeOf(x)) {
     }
 }
 
-pub fn Neg(comptime X: type) type {
+fn Neg(comptime X: type) type {
     comptime if (!meta.isNumeric(X) or !isVar(X))
         @compileError("zsl.autodiff.@\"var\".Neg: X must be a var type, got\n\tX = " ++ @typeName(X) ++ "\n");
 
     return X;
 }
 
-pub fn neg(x: anytype) autodiff.@"var".Neg(@TypeOf(x)) {
+fn neg(x: anytype) Neg(@TypeOf(x)) {
     const X: type = @TypeOf(x);
 
     switch (x) {
         .constant => |cx| {
-            var result: autodiff.@"var".Neg(X) = .{ .constant = undefined };
+            var result: Neg(X) = .{ .constant = undefined };
 
             numeric.negInto(&result.constant, cx);
 
@@ -820,7 +818,7 @@ pub fn neg(x: anytype) autodiff.@"var".Neg(@TypeOf(x)) {
             var node: autodiff.Tape(meta.Scalar(X)).Node = .{
                 .op = .neg,
                 .left = tx.id,
-                .right = int.highest(usize),
+                .right = numeric.highest(usize),
                 .val = undefined,
             };
 
@@ -836,19 +834,19 @@ pub fn neg(x: anytype) autodiff.@"var".Neg(@TypeOf(x)) {
     }
 }
 
-pub fn Re(comptime X: type) type {
+fn Re(comptime X: type) type {
     comptime if (!meta.isNumeric(X) or !isVar(X))
         @compileError("zsl.autodiff.@\"var\".Re: X must be a var type, got\n\tX = " ++ @typeName(X) ++ "\n");
 
     return X;
 }
 
-pub fn re(x: anytype) autodiff.@"var".Re(@TypeOf(x)) {
+fn re(x: anytype) Re(@TypeOf(x)) {
     const X: type = @TypeOf(x);
 
     switch (x) {
         .constant => |cx| {
-            var result: autodiff.@"var".Re(X) = .{ .constant = undefined };
+            var result: Re(X) = .{ .constant = undefined };
 
             numeric.reInto(&result.constant, cx);
 
@@ -858,7 +856,7 @@ pub fn re(x: anytype) autodiff.@"var".Re(@TypeOf(x)) {
             var node: autodiff.Tape(meta.Scalar(X)).Node = .{
                 .op = .re,
                 .left = tx.id,
-                .right = int.highest(usize),
+                .right = numeric.highest(usize),
                 .val = undefined,
             };
 
@@ -874,19 +872,19 @@ pub fn re(x: anytype) autodiff.@"var".Re(@TypeOf(x)) {
     }
 }
 
-pub fn Im(comptime X: type) type {
+fn Im(comptime X: type) type {
     comptime if (!meta.isNumeric(X) or !isVar(X))
         @compileError("zsl.autodiff.@\"var\".Im: X must be a var type, got\n\tX = " ++ @typeName(X) ++ "\n");
 
     return X;
 }
 
-pub fn im(x: anytype) autodiff.@"var".Im(@TypeOf(x)) {
+fn im(x: anytype) Im(@TypeOf(x)) {
     const X: type = @TypeOf(x);
 
     switch (x) {
         .constant => |cx| {
-            var result: autodiff.@"var".Im(X) = .{ .constant = undefined };
+            var result: Im(X) = .{ .constant = undefined };
 
             numeric.imInto(&result.constant, cx);
 
@@ -896,7 +894,7 @@ pub fn im(x: anytype) autodiff.@"var".Im(@TypeOf(x)) {
             var node: autodiff.Tape(meta.Scalar(X)).Node = .{
                 .op = .im,
                 .left = tx.id,
-                .right = int.highest(usize),
+                .right = numeric.highest(usize),
                 .val = undefined,
             };
 
@@ -912,19 +910,19 @@ pub fn im(x: anytype) autodiff.@"var".Im(@TypeOf(x)) {
     }
 }
 
-pub fn Conj(comptime X: type) type {
+fn Conj(comptime X: type) type {
     comptime if (!meta.isNumeric(X) or !isVar(X))
         @compileError("zsl.autodiff.@\"var\".Conj: X must be a var type, got\n\tX = " ++ @typeName(X) ++ "\n");
 
     return X;
 }
 
-pub fn conj(x: anytype) autodiff.@"var".Conj(@TypeOf(x)) {
+fn conj(x: anytype) Conj(@TypeOf(x)) {
     const X: type = @TypeOf(x);
 
     switch (x) {
         .constant => |cx| {
-            var result: autodiff.@"var".Conj(X) = .{ .constant = undefined };
+            var result: Conj(X) = .{ .constant = undefined };
 
             numeric.conjInto(&result.constant, cx);
 
@@ -934,7 +932,7 @@ pub fn conj(x: anytype) autodiff.@"var".Conj(@TypeOf(x)) {
             var node: autodiff.Tape(meta.Scalar(X)).Node = .{
                 .op = .conj,
                 .left = tx.id,
-                .right = int.highest(usize),
+                .right = numeric.highest(usize),
                 .val = undefined,
             };
 
@@ -950,19 +948,19 @@ pub fn conj(x: anytype) autodiff.@"var".Conj(@TypeOf(x)) {
     }
 }
 
-pub fn Sign(comptime X: type) type {
+fn Sign(comptime X: type) type {
     comptime if (!meta.isNumeric(X) or !isVar(X))
         @compileError("zsl.autodiff.@\"var\".Sign: X must be a var type, got\n\tX = " ++ @typeName(X) ++ "\n");
 
     return X;
 }
 
-pub fn sign(x: anytype) autodiff.@"var".Sign(@TypeOf(x)) {
+fn sign(x: anytype) Sign(@TypeOf(x)) {
     const X: type = @TypeOf(x);
 
     switch (x) {
         .constant => |cx| {
-            var result: autodiff.@"var".Sign(X) = .{ .constant = undefined };
+            var result: Sign(X) = .{ .constant = undefined };
 
             numeric.signInto(&result.constant, cx);
 
@@ -972,7 +970,7 @@ pub fn sign(x: anytype) autodiff.@"var".Sign(@TypeOf(x)) {
             var node: autodiff.Tape(meta.Scalar(X)).Node = .{
                 .op = .sign,
                 .left = tx.id,
-                .right = int.highest(usize),
+                .right = numeric.highest(usize),
                 .val = undefined,
             };
 
@@ -988,7 +986,7 @@ pub fn sign(x: anytype) autodiff.@"var".Sign(@TypeOf(x)) {
     }
 }
 
-pub fn Add(comptime X: type, comptime Y: type) type {
+fn Add(comptime X: type, comptime Y: type) type {
     comptime if (!meta.isNumeric(X) or !meta.isNumeric(Y) or (!isVar(X) and !isVar(Y)))
         @compileError("zsl.autodiff.@\"var\".Add: at least one of X or Y must be a var type, the other must be a numeric or a var type, got\n\tX = " ++
             @typeName(X) ++ "\n\ty: " ++ @typeName(Y) ++ "\n");
@@ -1000,10 +998,10 @@ pub fn Add(comptime X: type, comptime Y: type) type {
     return if (comptime isVar(X)) X else Y;
 }
 
-pub fn add(x: anytype, y: anytype) autodiff.@"var".Add(@TypeOf(x), @TypeOf(y)) {
+fn add(x: anytype, y: anytype) Add(@TypeOf(x), @TypeOf(y)) {
     const X = @TypeOf(x);
     const Y = @TypeOf(y);
-    const R = autodiff.@"var".Add(X, Y);
+    const R = Add(X, Y);
 
     const x_val = valOf(x);
     const y_val = valOf(y);
@@ -1034,7 +1032,7 @@ pub fn add(x: anytype, y: anytype) autodiff.@"var".Add(@TypeOf(x), @TypeOf(y)) {
     };
 }
 
-pub fn Sub(comptime X: type, comptime Y: type) type {
+fn Sub(comptime X: type, comptime Y: type) type {
     comptime if (!meta.isNumeric(X) or !meta.isNumeric(Y) or (!isVar(X) and !isVar(Y)))
         @compileError("zsl.autodiff.@\"var\".Sub: at least one of X or Y must be a var type, the other must be a numeric or a var type, got\n\tX = " ++
             @typeName(X) ++ "\n\ty: " ++ @typeName(Y) ++ "\n");
@@ -1046,10 +1044,10 @@ pub fn Sub(comptime X: type, comptime Y: type) type {
     return if (comptime isVar(X)) X else Y;
 }
 
-pub fn sub(x: anytype, y: anytype) autodiff.@"var".Sub(@TypeOf(x), @TypeOf(y)) {
+fn sub(x: anytype, y: anytype) Sub(@TypeOf(x), @TypeOf(y)) {
     const X = @TypeOf(x);
     const Y = @TypeOf(y);
-    const R = autodiff.@"var".Sub(X, Y);
+    const R = Sub(X, Y);
 
     const x_val = valOf(x);
     const y_val = valOf(y);
@@ -1080,7 +1078,7 @@ pub fn sub(x: anytype, y: anytype) autodiff.@"var".Sub(@TypeOf(x), @TypeOf(y)) {
     };
 }
 
-pub fn Mul(comptime X: type, comptime Y: type) type {
+fn Mul(comptime X: type, comptime Y: type) type {
     comptime if (!meta.isNumeric(X) or !meta.isNumeric(Y) or (!isVar(X) and !isVar(Y)))
         @compileError("zsl.autodiff.@\"var\".Mul: at least one of X or Y must be a var type, the other must be a numeric or a var type, got\n\tX = " ++
             @typeName(X) ++ "\n\ty: " ++ @typeName(Y) ++ "\n");
@@ -1092,10 +1090,10 @@ pub fn Mul(comptime X: type, comptime Y: type) type {
     return if (comptime isVar(X)) X else Y;
 }
 
-pub fn mul(x: anytype, y: anytype) autodiff.@"var".Mul(@TypeOf(x), @TypeOf(y)) {
+fn mul(x: anytype, y: anytype) Mul(@TypeOf(x), @TypeOf(y)) {
     const X = @TypeOf(x);
     const Y = @TypeOf(y);
-    const R = autodiff.@"var".Mul(X, Y);
+    const R = Mul(X, Y);
 
     const x_val = valOf(x);
     const y_val = valOf(y);
@@ -1126,7 +1124,7 @@ pub fn mul(x: anytype, y: anytype) autodiff.@"var".Mul(@TypeOf(x), @TypeOf(y)) {
     };
 }
 
-pub fn Fma(comptime X: type, comptime Y: type, comptime Z: type) type {
+fn Fma(comptime X: type, comptime Y: type, comptime Z: type) type {
     comptime if (!meta.isNumeric(X) or !meta.isNumeric(Y) or !meta.isNumeric(Z) or (!isVar(X) and !isVar(Y) and !isVar(Z)))
         @compileError("zsl.autodiff.@\"var\".Fma: at least one of X, Y or Z must be a var type, the others must be numeric or var types, got\n\tX = " ++
             @typeName(X) ++ "\n\tY = " ++ @typeName(Y) ++ "\n\tZ = " ++ @typeName(Z) ++ "\n");
@@ -1165,11 +1163,11 @@ pub fn Fma(comptime X: type, comptime Y: type, comptime Z: type) type {
     return if (comptime isVar(X)) X else if (comptime isVar(Y)) Y else Z;
 }
 
-pub fn fma(x: anytype, y: anytype, z: anytype) autodiff.@"var".Fma(@TypeOf(x), @TypeOf(y), @TypeOf(z)) {
+fn fma(x: anytype, y: anytype, z: anytype) Fma(@TypeOf(x), @TypeOf(y), @TypeOf(z)) {
     const X = @TypeOf(x);
     const Y = @TypeOf(y);
     const Z = @TypeOf(z);
-    const R = autodiff.@"var".Fma(X, Y, Z);
+    const R = Fma(X, Y, Z);
 
     const x_val = valOf(x);
     const y_val = valOf(y);
@@ -1213,7 +1211,7 @@ pub fn fma(x: anytype, y: anytype, z: anytype) autodiff.@"var".Fma(@TypeOf(x), @
     };
 }
 
-pub fn Div(comptime X: type, comptime Y: type) type {
+fn Div(comptime X: type, comptime Y: type) type {
     comptime if (!meta.isNumeric(X) or !meta.isNumeric(Y) or (!isVar(X) and !isVar(Y)))
         @compileError("zsl.autodiff.@\"var\".Div: at least one of X or Y must be a var type, the other must be a numeric or a var type, got\n\tX = " ++
             @typeName(X) ++ "\n\ty: " ++ @typeName(Y) ++ "\n");
@@ -1225,10 +1223,10 @@ pub fn Div(comptime X: type, comptime Y: type) type {
     return if (comptime isVar(X)) X else Y;
 }
 
-pub fn div(x: anytype, y: anytype) autodiff.@"var".Div(@TypeOf(x), @TypeOf(y)) {
+fn div(x: anytype, y: anytype) Div(@TypeOf(x), @TypeOf(y)) {
     const X = @TypeOf(x);
     const Y = @TypeOf(y);
-    const R = autodiff.@"var".Div(X, Y);
+    const R = Div(X, Y);
 
     const x_val = valOf(x);
     const y_val = valOf(y);
@@ -1259,7 +1257,7 @@ pub fn div(x: anytype, y: anytype) autodiff.@"var".Div(@TypeOf(x), @TypeOf(y)) {
     };
 }
 
-pub fn eq(x: anytype, y: @TypeOf(x)) bool {
+fn eq(x: anytype, y: @TypeOf(x)) bool {
     const X: type = @TypeOf(x);
 
     comptime if (!meta.isNumeric(X) or !isVar(X))
@@ -1269,7 +1267,7 @@ pub fn eq(x: anytype, y: @TypeOf(x)) bool {
     return numeric.eq(x.getVal(), y.getVal());
 }
 
-pub fn ne(x: anytype, y: anytype) bool {
+fn ne(x: anytype, y: anytype) bool {
     const X: type = @TypeOf(x);
 
     comptime if (!meta.isNumeric(X) or !isVar(X))
@@ -1279,7 +1277,7 @@ pub fn ne(x: anytype, y: anytype) bool {
     return numeric.ne(x.getVal(), y.getVal());
 }
 
-pub fn lt(x: anytype, y: anytype) bool {
+fn lt(x: anytype, y: anytype) bool {
     const X: type = @TypeOf(x);
 
     comptime if (!meta.isNumeric(X) or !isVar(X))
@@ -1289,7 +1287,7 @@ pub fn lt(x: anytype, y: anytype) bool {
     return numeric.lt(x.getVal(), y.getVal());
 }
 
-pub fn le(x: anytype, y: anytype) bool {
+fn le(x: anytype, y: anytype) bool {
     const X: type = @TypeOf(x);
 
     comptime if (!meta.isNumeric(X) or !isVar(X))
@@ -1299,7 +1297,7 @@ pub fn le(x: anytype, y: anytype) bool {
     return numeric.le(x.getVal(), y.getVal());
 }
 
-pub fn gt(x: anytype, y: anytype) bool {
+fn gt(x: anytype, y: anytype) bool {
     const X: type = @TypeOf(x);
 
     comptime if (!meta.isNumeric(X) or !isVar(X))
@@ -1309,7 +1307,7 @@ pub fn gt(x: anytype, y: anytype) bool {
     return numeric.gt(x.getVal(), y.getVal());
 }
 
-pub fn ge(x: anytype, y: anytype) bool {
+fn ge(x: anytype, y: anytype) bool {
     const X: type = @TypeOf(x);
 
     comptime if (!meta.isNumeric(X) or !isVar(X))
@@ -1319,7 +1317,7 @@ pub fn ge(x: anytype, y: anytype) bool {
     return numeric.ge(x.getVal(), y.getVal());
 }
 
-pub fn Max(comptime X: type, comptime Y: type) type {
+fn Max(comptime X: type, comptime Y: type) type {
     comptime if (!meta.isNumeric(X) or !meta.isNumeric(Y) or (!isVar(X) and !isVar(Y)))
         @compileError("zsl.autodiff.@\"var\".Max: at least one of X or Y must be a var type, the other must be a numeric or a var type, got\n\tX = " ++
             @typeName(X) ++ "\n\ty: " ++ @typeName(Y) ++ "\n");
@@ -1331,10 +1329,10 @@ pub fn Max(comptime X: type, comptime Y: type) type {
     return if (comptime isVar(X)) X else Y;
 }
 
-pub fn max(x: anytype, y: anytype) autodiff.@"var".Max(@TypeOf(x), @TypeOf(y)) {
+fn max(x: anytype, y: anytype) Max(@TypeOf(x), @TypeOf(y)) {
     const X = @TypeOf(x);
     const Y = @TypeOf(y);
-    const R = autodiff.@"var".Max(X, Y);
+    const R = Max(X, Y);
 
     const x_val = valOf(x);
     const y_val = valOf(y);
@@ -1365,7 +1363,7 @@ pub fn max(x: anytype, y: anytype) autodiff.@"var".Max(@TypeOf(x), @TypeOf(y)) {
     };
 }
 
-pub fn Min(comptime X: type, comptime Y: type) type {
+fn Min(comptime X: type, comptime Y: type) type {
     comptime if (!meta.isNumeric(X) or !meta.isNumeric(Y) or (!isVar(X) and !isVar(Y)))
         @compileError("zsl.autodiff.@\"var\".Min: at least one of X or Y must be a var type, the other must be a numeric or a var type, got\n\tX = " ++
             @typeName(X) ++ "\n\ty: " ++ @typeName(Y) ++ "\n");
@@ -1377,10 +1375,10 @@ pub fn Min(comptime X: type, comptime Y: type) type {
     return if (comptime isVar(X)) X else Y;
 }
 
-pub fn min(x: anytype, y: anytype) autodiff.@"var".Min(@TypeOf(x), @TypeOf(y)) {
+fn min(x: anytype, y: anytype) Min(@TypeOf(x), @TypeOf(y)) {
     const X = @TypeOf(x);
     const Y = @TypeOf(y);
-    const R = autodiff.@"var".Min(X, Y);
+    const R = Min(X, Y);
 
     const x_val = valOf(x);
     const y_val = valOf(y);
@@ -1411,19 +1409,19 @@ pub fn min(x: anytype, y: anytype) autodiff.@"var".Min(@TypeOf(x), @TypeOf(y)) {
     };
 }
 
-pub fn Exp(comptime X: type) type {
+fn Exp(comptime X: type) type {
     comptime if (!meta.isNumeric(X) or !isVar(X))
         @compileError("zsl.autodiff.@\"var\".Exp: X must be a var type, got\n\tX = " ++ @typeName(X) ++ "\n");
 
     return X;
 }
 
-pub fn exp(x: anytype) autodiff.@"var".Exp(@TypeOf(x)) {
+fn exp(x: anytype) Exp(@TypeOf(x)) {
     const X: type = @TypeOf(x);
 
     switch (x) {
         .constant => |cx| {
-            var result: autodiff.@"var".Exp(X) = .{ .constant = undefined };
+            var result: Exp(X) = .{ .constant = undefined };
 
             numeric.expInto(&result.constant, cx);
 
@@ -1433,7 +1431,7 @@ pub fn exp(x: anytype) autodiff.@"var".Exp(@TypeOf(x)) {
             var node: autodiff.Tape(meta.Scalar(X)).Node = .{
                 .op = .exp,
                 .left = tx.id,
-                .right = int.highest(usize),
+                .right = numeric.highest(usize),
                 .val = undefined,
             };
 
@@ -1449,19 +1447,19 @@ pub fn exp(x: anytype) autodiff.@"var".Exp(@TypeOf(x)) {
     }
 }
 
-pub fn Ln(comptime X: type) type {
+fn Ln(comptime X: type) type {
     comptime if (!meta.isNumeric(X) or !isVar(X))
         @compileError("zsl.autodiff.@\"var\".Ln: X must be a var type, got\n\tX = " ++ @typeName(X) ++ "\n");
 
     return X;
 }
 
-pub fn ln(x: anytype) autodiff.@"var".Ln(@TypeOf(x)) {
+fn ln(x: anytype) Ln(@TypeOf(x)) {
     const X: type = @TypeOf(x);
 
     switch (x) {
         .constant => |cx| {
-            var result: autodiff.@"var".Ln(X) = .{ .constant = undefined };
+            var result: Ln(X) = .{ .constant = undefined };
 
             numeric.lnInto(&result.constant, cx);
 
@@ -1471,7 +1469,7 @@ pub fn ln(x: anytype) autodiff.@"var".Ln(@TypeOf(x)) {
             var node: autodiff.Tape(meta.Scalar(X)).Node = .{
                 .op = .ln,
                 .left = tx.id,
-                .right = int.highest(usize),
+                .right = numeric.highest(usize),
                 .val = undefined,
             };
 
@@ -1487,7 +1485,7 @@ pub fn ln(x: anytype) autodiff.@"var".Ln(@TypeOf(x)) {
     }
 }
 
-pub fn Pow(comptime X: type, comptime Y: type) type {
+fn Pow(comptime X: type, comptime Y: type) type {
     comptime if (!meta.isNumeric(X) or !meta.isNumeric(Y) or (!isVar(X) and !isVar(Y)))
         @compileError("zsl.autodiff.@\"var\".Pow: at least one of X or Y must be a var type, the other must be a numeric or a var type, got\n\tX = " ++
             @typeName(X) ++ "\n\ty: " ++ @typeName(Y) ++ "\n");
@@ -1499,10 +1497,10 @@ pub fn Pow(comptime X: type, comptime Y: type) type {
     return if (comptime isVar(X)) X else Y;
 }
 
-pub fn pow(x: anytype, y: anytype) autodiff.@"var".Pow(@TypeOf(x), @TypeOf(y)) {
+fn pow(x: anytype, y: anytype) Pow(@TypeOf(x), @TypeOf(y)) {
     const X = @TypeOf(x);
     const Y = @TypeOf(y);
-    const R = autodiff.@"var".Pow(X, Y);
+    const R = Pow(X, Y);
 
     const x_val = valOf(x);
     const y_val = valOf(y);
@@ -1533,19 +1531,19 @@ pub fn pow(x: anytype, y: anytype) autodiff.@"var".Pow(@TypeOf(x), @TypeOf(y)) {
     };
 }
 
-pub fn Sqrt(comptime X: type) type {
+fn Sqrt(comptime X: type) type {
     comptime if (!meta.isNumeric(X) or !isVar(X))
         @compileError("zsl.autodiff.@\"var\".Sqrt: X must be a var type, got\n\tX = " ++ @typeName(X) ++ "\n");
 
     return X;
 }
 
-pub fn sqrt(x: anytype) autodiff.@"var".Sqrt(@TypeOf(x)) {
+fn sqrt(x: anytype) Sqrt(@TypeOf(x)) {
     const X: type = @TypeOf(x);
 
     switch (x) {
         .constant => |cx| {
-            var result: autodiff.@"var".Sqrt(X) = .{ .constant = undefined };
+            var result: Sqrt(X) = .{ .constant = undefined };
 
             numeric.sqrtInto(&result.constant, cx);
 
@@ -1555,7 +1553,7 @@ pub fn sqrt(x: anytype) autodiff.@"var".Sqrt(@TypeOf(x)) {
             var node: autodiff.Tape(meta.Scalar(X)).Node = .{
                 .op = .sqrt,
                 .left = tx.id,
-                .right = int.highest(usize),
+                .right = numeric.highest(usize),
                 .val = undefined,
             };
 
@@ -1571,19 +1569,19 @@ pub fn sqrt(x: anytype) autodiff.@"var".Sqrt(@TypeOf(x)) {
     }
 }
 
-pub fn Cbrt(comptime X: type) type {
+fn Cbrt(comptime X: type) type {
     comptime if (!meta.isNumeric(X) or !isVar(X))
         @compileError("zsl.autodiff.@\"var\".Cbrt: X must be a var type, got\n\tX = " ++ @typeName(X) ++ "\n");
 
     return X;
 }
 
-pub fn cbrt(x: anytype) autodiff.@"var".Cbrt(@TypeOf(x)) {
+fn cbrt(x: anytype) Cbrt(@TypeOf(x)) {
     const X: type = @TypeOf(x);
 
     switch (x) {
         .constant => |cx| {
-            var result: autodiff.@"var".Cbrt(X) = .{ .constant = undefined };
+            var result: Cbrt(X) = .{ .constant = undefined };
 
             numeric.cbrtInto(&result.constant, cx);
 
@@ -1593,7 +1591,7 @@ pub fn cbrt(x: anytype) autodiff.@"var".Cbrt(@TypeOf(x)) {
             var node: autodiff.Tape(meta.Scalar(X)).Node = .{
                 .op = .cbrt,
                 .left = tx.id,
-                .right = int.highest(usize),
+                .right = numeric.highest(usize),
                 .val = undefined,
             };
 
@@ -1609,7 +1607,7 @@ pub fn cbrt(x: anytype) autodiff.@"var".Cbrt(@TypeOf(x)) {
     }
 }
 
-pub fn Hypot(comptime X: type, comptime Y: type) type {
+fn Hypot(comptime X: type, comptime Y: type) type {
     comptime if (!meta.isNumeric(X) or !meta.isNumeric(Y) or (!isVar(X) and !isVar(Y)))
         @compileError("zsl.autodiff.@\"var\".Hypot: at least one of X or Y must be a var type, the other must be a numeric or a var type, got\n\tX = " ++
             @typeName(X) ++ "\n\ty: " ++ @typeName(Y) ++ "\n");
@@ -1621,10 +1619,10 @@ pub fn Hypot(comptime X: type, comptime Y: type) type {
     return if (comptime isVar(X)) X else Y;
 }
 
-pub fn hypot(x: anytype, y: anytype) autodiff.@"var".Hypot(@TypeOf(x), @TypeOf(y)) {
+fn hypot(x: anytype, y: anytype) Hypot(@TypeOf(x), @TypeOf(y)) {
     const X = @TypeOf(x);
     const Y = @TypeOf(y);
-    const R = autodiff.@"var".Hypot(X, Y);
+    const R = Hypot(X, Y);
 
     const x_val = valOf(x);
     const y_val = valOf(y);
@@ -1655,19 +1653,19 @@ pub fn hypot(x: anytype, y: anytype) autodiff.@"var".Hypot(@TypeOf(x), @TypeOf(y
     };
 }
 
-pub fn Sin(comptime X: type) type {
+fn Sin(comptime X: type) type {
     comptime if (!meta.isNumeric(X) or !isVar(X))
         @compileError("zsl.autodiff.@\"var\".Sin: X must be a var type, got\n\tX = " ++ @typeName(X) ++ "\n");
 
     return X;
 }
 
-pub fn sin(x: anytype) autodiff.@"var".Sin(@TypeOf(x)) {
+fn sin(x: anytype) Sin(@TypeOf(x)) {
     const X: type = @TypeOf(x);
 
     switch (x) {
         .constant => |cx| {
-            var result: autodiff.@"var".Sin(X) = .{ .constant = undefined };
+            var result: Sin(X) = .{ .constant = undefined };
 
             numeric.sinInto(&result.constant, cx);
 
@@ -1677,7 +1675,7 @@ pub fn sin(x: anytype) autodiff.@"var".Sin(@TypeOf(x)) {
             var node: autodiff.Tape(meta.Scalar(X)).Node = .{
                 .op = .sin,
                 .left = tx.id,
-                .right = int.highest(usize),
+                .right = numeric.highest(usize),
                 .val = undefined,
             };
 
@@ -1693,19 +1691,19 @@ pub fn sin(x: anytype) autodiff.@"var".Sin(@TypeOf(x)) {
     }
 }
 
-pub fn Cos(comptime X: type) type {
+fn Cos(comptime X: type) type {
     comptime if (!meta.isNumeric(X) or !isVar(X))
         @compileError("zsl.autodiff.@\"var\".Cos: X must be a var type, got\n\tX = " ++ @typeName(X) ++ "\n");
 
     return X;
 }
 
-pub fn cos(x: anytype) autodiff.@"var".Cos(@TypeOf(x)) {
+fn cos(x: anytype) Cos(@TypeOf(x)) {
     const X: type = @TypeOf(x);
 
     switch (x) {
         .constant => |cx| {
-            var result: autodiff.@"var".Cos(X) = .{ .constant = undefined };
+            var result: Cos(X) = .{ .constant = undefined };
 
             numeric.cosInto(&result.constant, cx);
 
@@ -1715,7 +1713,7 @@ pub fn cos(x: anytype) autodiff.@"var".Cos(@TypeOf(x)) {
             var node: autodiff.Tape(meta.Scalar(X)).Node = .{
                 .op = .cos,
                 .left = tx.id,
-                .right = int.highest(usize),
+                .right = numeric.highest(usize),
                 .val = undefined,
             };
 
@@ -1731,19 +1729,19 @@ pub fn cos(x: anytype) autodiff.@"var".Cos(@TypeOf(x)) {
     }
 }
 
-pub fn Tan(comptime X: type) type {
+fn Tan(comptime X: type) type {
     comptime if (!meta.isNumeric(X) or !isVar(X))
         @compileError("zsl.autodiff.@\"var\".Tan: X must be a var type, got\n\tX = " ++ @typeName(X) ++ "\n");
 
     return X;
 }
 
-pub fn tan(x: anytype) autodiff.@"var".Tan(@TypeOf(x)) {
+fn tan(x: anytype) Tan(@TypeOf(x)) {
     const X: type = @TypeOf(x);
 
     switch (x) {
         .constant => |cx| {
-            var result: autodiff.@"var".Tan(X) = .{ .constant = undefined };
+            var result: Tan(X) = .{ .constant = undefined };
 
             numeric.tanInto(&result.constant, cx);
 
@@ -1753,7 +1751,7 @@ pub fn tan(x: anytype) autodiff.@"var".Tan(@TypeOf(x)) {
             var node: autodiff.Tape(meta.Scalar(X)).Node = .{
                 .op = .tan,
                 .left = tx.id,
-                .right = int.highest(usize),
+                .right = numeric.highest(usize),
                 .val = undefined,
             };
 
@@ -1769,19 +1767,19 @@ pub fn tan(x: anytype) autodiff.@"var".Tan(@TypeOf(x)) {
     }
 }
 
-pub fn Asin(comptime X: type) type {
+fn Asin(comptime X: type) type {
     comptime if (!meta.isNumeric(X) or !isVar(X))
         @compileError("zsl.autodiff.@\"var\".Asin: X must be a var type, got\n\tX = " ++ @typeName(X) ++ "\n");
 
     return X;
 }
 
-pub fn asin(x: anytype) autodiff.@"var".Asin(@TypeOf(x)) {
+fn asin(x: anytype) Asin(@TypeOf(x)) {
     const X: type = @TypeOf(x);
 
     switch (x) {
         .constant => |cx| {
-            var result: autodiff.@"var".Asin(X) = .{ .constant = undefined };
+            var result: Asin(X) = .{ .constant = undefined };
 
             numeric.asinInto(&result.constant, cx);
 
@@ -1791,7 +1789,7 @@ pub fn asin(x: anytype) autodiff.@"var".Asin(@TypeOf(x)) {
             var node: autodiff.Tape(meta.Scalar(X)).Node = .{
                 .op = .asin,
                 .left = tx.id,
-                .right = int.highest(usize),
+                .right = numeric.highest(usize),
                 .val = undefined,
             };
 
@@ -1807,19 +1805,19 @@ pub fn asin(x: anytype) autodiff.@"var".Asin(@TypeOf(x)) {
     }
 }
 
-pub fn Acos(comptime X: type) type {
+fn Acos(comptime X: type) type {
     comptime if (!meta.isNumeric(X) or !isVar(X))
         @compileError("zsl.autodiff.@\"var\".Acos: X must be a var type, got\n\tX = " ++ @typeName(X) ++ "\n");
 
     return X;
 }
 
-pub fn acos(x: anytype) autodiff.@"var".Acos(@TypeOf(x)) {
+fn acos(x: anytype) Acos(@TypeOf(x)) {
     const X: type = @TypeOf(x);
 
     switch (x) {
         .constant => |cx| {
-            var result: autodiff.@"var".Acos(X) = .{ .constant = undefined };
+            var result: Acos(X) = .{ .constant = undefined };
 
             numeric.acosInto(&result.constant, cx);
 
@@ -1829,7 +1827,7 @@ pub fn acos(x: anytype) autodiff.@"var".Acos(@TypeOf(x)) {
             var node: autodiff.Tape(meta.Scalar(X)).Node = .{
                 .op = .acos,
                 .left = tx.id,
-                .right = int.highest(usize),
+                .right = numeric.highest(usize),
                 .val = undefined,
             };
 
@@ -1845,19 +1843,19 @@ pub fn acos(x: anytype) autodiff.@"var".Acos(@TypeOf(x)) {
     }
 }
 
-pub fn Atan(comptime X: type) type {
+fn Atan(comptime X: type) type {
     comptime if (!meta.isNumeric(X) or !isVar(X))
         @compileError("zsl.autodiff.@\"var\".Atan: X must be a var type, got\n\tX = " ++ @typeName(X) ++ "\n");
 
     return X;
 }
 
-pub fn atan(x: anytype) autodiff.@"var".Atan(@TypeOf(x)) {
+fn atan(x: anytype) Atan(@TypeOf(x)) {
     const X: type = @TypeOf(x);
 
     switch (x) {
         .constant => |cx| {
-            var result: autodiff.@"var".Atan(X) = .{ .constant = undefined };
+            var result: Atan(X) = .{ .constant = undefined };
 
             numeric.atanInto(&result.constant, cx);
 
@@ -1867,7 +1865,7 @@ pub fn atan(x: anytype) autodiff.@"var".Atan(@TypeOf(x)) {
             var node: autodiff.Tape(meta.Scalar(X)).Node = .{
                 .op = .atan,
                 .left = tx.id,
-                .right = int.highest(usize),
+                .right = numeric.highest(usize),
                 .val = undefined,
             };
 
@@ -1883,7 +1881,7 @@ pub fn atan(x: anytype) autodiff.@"var".Atan(@TypeOf(x)) {
     }
 }
 
-pub fn Atan2(comptime X: type, comptime Y: type) type {
+fn Atan2(comptime X: type, comptime Y: type) type {
     comptime if (!meta.isNumeric(X) or !meta.isNumeric(Y) or (!isVar(X) and !isVar(Y)))
         @compileError("zsl.autodiff.@\"var\".Atan2: at least one of X or Y must be a var type, the other must be a numeric or a var type, got\n\tX = " ++
             @typeName(X) ++ "\n\ty: " ++ @typeName(Y) ++ "\n");
@@ -1895,10 +1893,10 @@ pub fn Atan2(comptime X: type, comptime Y: type) type {
     return if (comptime isVar(X)) X else Y;
 }
 
-pub fn atan2(x: anytype, y: anytype) autodiff.@"var".Atan2(@TypeOf(x), @TypeOf(y)) {
+fn atan2(x: anytype, y: anytype) Atan2(@TypeOf(x), @TypeOf(y)) {
     const X = @TypeOf(x);
     const Y = @TypeOf(y);
-    const R = autodiff.@"var".Atan2(X, Y);
+    const R = Atan2(X, Y);
 
     const x_val = valOf(x);
     const y_val = valOf(y);
@@ -1929,19 +1927,19 @@ pub fn atan2(x: anytype, y: anytype) autodiff.@"var".Atan2(@TypeOf(x), @TypeOf(y
     };
 }
 
-pub fn Sinh(comptime X: type) type {
+fn Sinh(comptime X: type) type {
     comptime if (!meta.isNumeric(X) or !isVar(X))
         @compileError("zsl.autodiff.@\"var\".Sinh: X must be a var type, got\n\tX = " ++ @typeName(X) ++ "\n");
 
     return X;
 }
 
-pub fn sinh(x: anytype) autodiff.@"var".Sinh(@TypeOf(x)) {
+fn sinh(x: anytype) Sinh(@TypeOf(x)) {
     const X: type = @TypeOf(x);
 
     switch (x) {
         .constant => |cx| {
-            var result: autodiff.@"var".Sinh(X) = .{ .constant = undefined };
+            var result: Sinh(X) = .{ .constant = undefined };
 
             numeric.sinhInto(&result.constant, cx);
 
@@ -1951,7 +1949,7 @@ pub fn sinh(x: anytype) autodiff.@"var".Sinh(@TypeOf(x)) {
             var node: autodiff.Tape(meta.Scalar(X)).Node = .{
                 .op = .sinh,
                 .left = tx.id,
-                .right = int.highest(usize),
+                .right = numeric.highest(usize),
                 .val = undefined,
             };
 
@@ -1967,19 +1965,19 @@ pub fn sinh(x: anytype) autodiff.@"var".Sinh(@TypeOf(x)) {
     }
 }
 
-pub fn Cosh(comptime X: type) type {
+fn Cosh(comptime X: type) type {
     comptime if (!meta.isNumeric(X) or !isVar(X))
         @compileError("zsl.autodiff.@\"var\".Cosh: X must be a var type, got\n\tX = " ++ @typeName(X) ++ "\n");
 
     return X;
 }
 
-pub fn cosh(x: anytype) autodiff.@"var".Cosh(@TypeOf(x)) {
+fn cosh(x: anytype) Cosh(@TypeOf(x)) {
     const X: type = @TypeOf(x);
 
     switch (x) {
         .constant => |cx| {
-            var result: autodiff.@"var".Cosh(X) = .{ .constant = undefined };
+            var result: Cosh(X) = .{ .constant = undefined };
 
             numeric.coshInto(&result.constant, cx);
 
@@ -1989,7 +1987,7 @@ pub fn cosh(x: anytype) autodiff.@"var".Cosh(@TypeOf(x)) {
             var node: autodiff.Tape(meta.Scalar(X)).Node = .{
                 .op = .cosh,
                 .left = tx.id,
-                .right = int.highest(usize),
+                .right = numeric.highest(usize),
                 .val = undefined,
             };
 
@@ -2005,19 +2003,19 @@ pub fn cosh(x: anytype) autodiff.@"var".Cosh(@TypeOf(x)) {
     }
 }
 
-pub fn Tanh(comptime X: type) type {
+fn Tanh(comptime X: type) type {
     comptime if (!meta.isNumeric(X) or !isVar(X))
         @compileError("zsl.autodiff.@\"var\".Tanh: X must be a var type, got\n\tX = " ++ @typeName(X) ++ "\n");
 
     return X;
 }
 
-pub fn tanh(x: anytype) autodiff.@"var".Tanh(@TypeOf(x)) {
+fn tanh(x: anytype) Tanh(@TypeOf(x)) {
     const X: type = @TypeOf(x);
 
     switch (x) {
         .constant => |cx| {
-            var result: autodiff.@"var".Tanh(X) = .{ .constant = undefined };
+            var result: Tanh(X) = .{ .constant = undefined };
 
             numeric.tanhInto(&result.constant, cx);
 
@@ -2027,7 +2025,7 @@ pub fn tanh(x: anytype) autodiff.@"var".Tanh(@TypeOf(x)) {
             var node: autodiff.Tape(meta.Scalar(X)).Node = .{
                 .op = .tanh,
                 .left = tx.id,
-                .right = int.highest(usize),
+                .right = numeric.highest(usize),
                 .val = undefined,
             };
 
@@ -2043,19 +2041,19 @@ pub fn tanh(x: anytype) autodiff.@"var".Tanh(@TypeOf(x)) {
     }
 }
 
-pub fn Asinh(comptime X: type) type {
+fn Asinh(comptime X: type) type {
     comptime if (!meta.isNumeric(X) or !isVar(X))
         @compileError("zsl.autodiff.@\"var\".Asinh: X must be a var type, got\n\tX = " ++ @typeName(X) ++ "\n");
 
     return X;
 }
 
-pub fn asinh(x: anytype) autodiff.@"var".Asinh(@TypeOf(x)) {
+fn asinh(x: anytype) Asinh(@TypeOf(x)) {
     const X: type = @TypeOf(x);
 
     switch (x) {
         .constant => |cx| {
-            var result: autodiff.@"var".Asinh(X) = .{ .constant = undefined };
+            var result: Asinh(X) = .{ .constant = undefined };
 
             numeric.asinhInto(&result.constant, cx);
 
@@ -2065,7 +2063,7 @@ pub fn asinh(x: anytype) autodiff.@"var".Asinh(@TypeOf(x)) {
             var node: autodiff.Tape(meta.Scalar(X)).Node = .{
                 .op = .asinh,
                 .left = tx.id,
-                .right = int.highest(usize),
+                .right = numeric.highest(usize),
                 .val = undefined,
             };
 
@@ -2081,19 +2079,19 @@ pub fn asinh(x: anytype) autodiff.@"var".Asinh(@TypeOf(x)) {
     }
 }
 
-pub fn Acosh(comptime X: type) type {
+fn Acosh(comptime X: type) type {
     comptime if (!meta.isNumeric(X) or !isVar(X))
         @compileError("zsl.autodiff.@\"var\".Acosh: X must be a var type, got\n\tX = " ++ @typeName(X) ++ "\n");
 
     return X;
 }
 
-pub fn acosh(x: anytype) autodiff.@"var".Acosh(@TypeOf(x)) {
+fn acosh(x: anytype) Acosh(@TypeOf(x)) {
     const X: type = @TypeOf(x);
 
     switch (x) {
         .constant => |cx| {
-            var result: autodiff.@"var".Acosh(X) = .{ .constant = undefined };
+            var result: Acosh(X) = .{ .constant = undefined };
 
             numeric.acoshInto(&result.constant, cx);
 
@@ -2103,7 +2101,7 @@ pub fn acosh(x: anytype) autodiff.@"var".Acosh(@TypeOf(x)) {
             var node: autodiff.Tape(meta.Scalar(X)).Node = .{
                 .op = .acosh,
                 .left = tx.id,
-                .right = int.highest(usize),
+                .right = numeric.highest(usize),
                 .val = undefined,
             };
 
@@ -2119,19 +2117,19 @@ pub fn acosh(x: anytype) autodiff.@"var".Acosh(@TypeOf(x)) {
     }
 }
 
-pub fn Atanh(comptime X: type) type {
+fn Atanh(comptime X: type) type {
     comptime if (!meta.isNumeric(X) or !isVar(X))
         @compileError("zsl.autodiff.@\"var\".Atanh: X must be a var type, got\n\tX = " ++ @typeName(X) ++ "\n");
 
     return X;
 }
 
-pub fn atanh(x: anytype) autodiff.@"var".Atanh(@TypeOf(x)) {
+fn atanh(x: anytype) Atanh(@TypeOf(x)) {
     const X: type = @TypeOf(x);
 
     switch (x) {
         .constant => |cx| {
-            var result: autodiff.@"var".Atanh(X) = .{ .constant = undefined };
+            var result: Atanh(X) = .{ .constant = undefined };
 
             numeric.atanhInto(&result.constant, cx);
 
@@ -2141,7 +2139,7 @@ pub fn atanh(x: anytype) autodiff.@"var".Atanh(@TypeOf(x)) {
             var node: autodiff.Tape(meta.Scalar(X)).Node = .{
                 .op = .atanh,
                 .left = tx.id,
-                .right = int.highest(usize),
+                .right = numeric.highest(usize),
                 .val = undefined,
             };
 
@@ -2181,16 +2179,16 @@ inline fn ensureTracked(tape: anytype, x: anytype) usize {
             .tracked => |t| t.id,
             .constant => |c| tape.pushAssumeCapacity(.{
                 .op = .@"var",
-                .left = int.highest(usize),
-                .right = int.highest(usize),
+                .left = numeric.highest(usize),
+                .right = numeric.highest(usize),
                 .val = c,
             }),
         }
     else
         tape.pushAssumeCapacity(.{
             .op = .@"var",
-            .left = int.highest(usize),
-            .right = int.highest(usize),
+            .left = numeric.highest(usize),
+            .right = numeric.highest(usize),
             .val = numeric.cast(meta.Child(@TypeOf(tape)).Numeric, x),
         });
 }
@@ -2242,8 +2240,8 @@ inline fn idOf(x: anytype) usize {
     return if (comptime isVar(@TypeOf(x)))
         switch (x) {
             .tracked => |t| t.id,
-            .constant => int.highest(usize),
+            .constant => numeric.highest(usize),
         }
     else
-        int.highest(usize);
+        numeric.highest(usize);
 }

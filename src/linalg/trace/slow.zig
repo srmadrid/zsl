@@ -1,6 +1,8 @@
-const linalg = @import("../../linalg.zig");
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
+
+const linalg = @import("../../linalg.zig");
 
 pub fn traceUnchecked(x: anytype) linalg.Trace(@TypeOf(x)) {
     const X = @TypeOf(x);

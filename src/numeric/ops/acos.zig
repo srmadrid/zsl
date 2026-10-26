@@ -1,4 +1,7 @@
+const std = @import("std");
+
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
 pub fn Acos(X: type) type {
@@ -51,7 +54,7 @@ pub fn acos(x: anytype) numeric.Acos(@TypeOf(x)) {
     switch (comptime meta.numericType(X)) {
         .bool => unreachable,
         .int => unreachable,
-        .float => return @import("../float/acos.zig").acos(x),
+        .float => return std.math.acos(x),
         .dyadic => @compileError("zsl.numeric.acos: not implemented for " ++ @typeName(X) ++ " yet."),
         .complex => return @import("acos/complex.zig").acos(x),
         .custom => {

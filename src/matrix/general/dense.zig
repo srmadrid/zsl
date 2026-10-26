@@ -3,13 +3,11 @@ const std = @import("std");
 const meta = @import("../../meta.zig");
 
 const numeric = @import("../../numeric.zig");
-const int = @import("../../int.zig");
-
 const vector = @import("../../vector.zig");
 const matrix = @import("../../matrix.zig");
 const array = @import("../../array.zig");
 
-const matutils = @import("../utils.zig");
+const utils = @import("../utils.zig");
 
 /// Dense general matrix type, represented as a contiguous array of
 /// `rows × cols` elements of type `N`, stored in either column-major or
@@ -193,7 +191,7 @@ pub fn Dense(N: type, layout: matrix.Layout) type {
             if (size == 0)
                 return matrix.Error.ZeroDimension;
 
-            const mat: Dense(N, layout) = try .init(allocator, size, size);
+            const mat: matrix.general.Dense(N, layout) = try .init(allocator, size, size);
 
             if (comptime layout == .col_major) {
                 var j: usize = 0;
@@ -630,7 +628,7 @@ pub fn Dense(N: type, layout: matrix.Layout) type {
 
                     try writer.print("zsl.matrix.general.Dense({s}, .{s}) ({d} × {d}):\n\n", .{ @typeName(N), @tagName(layout), rows, cols });
 
-                    return matutils.format(self, num_fmt, rows, cols, writer);
+                    return utils.format(self, num_fmt, rows, cols, writer);
                 }
             };
         }

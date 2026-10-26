@@ -1,10 +1,11 @@
 const std = @import("std");
 
-const int = @import("../../int.zig");
-const linalg = @import("../../linalg.zig");
-const matrix = @import("../../matrix.zig");
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
+const matrix = @import("../../matrix.zig");
+
+const linalg = @import("../../linalg.zig");
 
 pub fn Dense(N: type, layout: matrix.Layout) type {
     if (!meta.isNumeric(N))
@@ -34,7 +35,7 @@ pub fn Dense(N: type, layout: matrix.Layout) type {
 
             return .{
                 .data = data.ptr,
-                .pivots = (try allocator.alloc(usize, int.min(rows, cols))).ptr,
+                .pivots = (try allocator.alloc(usize, numeric.min(rows, cols))).ptr,
                 .rows = rows,
                 .cols = cols,
                 .ld = if (comptime layout == .col_major) rows else cols,
@@ -43,7 +44,7 @@ pub fn Dense(N: type, layout: matrix.Layout) type {
 
         pub fn deinit(self: *linalg.plu.Dense(N, layout), allocator: std.mem.Allocator) void {
             allocator.free(self.data[0 .. self.rows * self.cols]);
-            allocator.free(self.pivots[0..int.min(self.rows, self.cols)]);
+            allocator.free(self.pivots[0..numeric.min(self.rows, self.cols)]);
 
             self.* = undefined;
         }
@@ -56,7 +57,7 @@ pub fn Dense(N: type, layout: matrix.Layout) type {
                 _p.idx[i] = i;
             }
 
-            var i: usize = int.min(self.rows, self.cols);
+            var i: usize = numeric.min(self.rows, self.cols);
             while (i > 0) {
                 i -= 1;
 
@@ -72,7 +73,7 @@ pub fn Dense(N: type, layout: matrix.Layout) type {
             return .{
                 .data = self.data,
                 .rows = self.rows,
-                .cols = int.min(self.rows, self.cols),
+                .cols = numeric.min(self.rows, self.cols),
                 .ld = self.ld,
                 .flags = .{ .owns_data = false },
             };
@@ -81,7 +82,7 @@ pub fn Dense(N: type, layout: matrix.Layout) type {
         pub fn u(self: linalg.plu.Dense(N, layout)) matrix.triangular.Dense(N, .upper, .non_unit, layout) {
             return .{
                 .data = self.data,
-                .rows = int.min(self.rows, self.cols),
+                .rows = numeric.min(self.rows, self.cols),
                 .cols = self.cols,
                 .ld = self.ld,
                 .flags = .{ .owns_data = false },

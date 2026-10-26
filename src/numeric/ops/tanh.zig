@@ -1,4 +1,7 @@
+const std = @import("std");
+
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
 pub fn Tanh(X: type) type {
@@ -51,7 +54,7 @@ pub fn tanh(x: anytype) numeric.Tanh(@TypeOf(x)) {
     switch (comptime meta.numericType(X)) {
         .bool => unreachable,
         .int => unreachable,
-        .float => return @import("../float/tanh.zig").tanh(x),
+        .float => return std.math.tanh(x),
         .dyadic => @compileError("zsl.numeric.tanh: not implemented for " ++ @typeName(X) ++ " yet."),
         .complex => return @import("tanh/complex.zig").tanh(x),
         .custom => {

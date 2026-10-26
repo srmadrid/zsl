@@ -1,12 +1,11 @@
 const std = @import("std");
 
 const meta = @import("../meta.zig");
-const numeric = @import("../numeric.zig");
 
-const matrix = @import("../matrix.zig");
+const numeric = @import("../numeric.zig");
 const array = @import("../array.zig");
 
-const arrutils = @import("utils.zig");
+const utils = @import("utils.zig");
 
 /// Static `n`-dimensional array type, represented as a contiguous array of
 /// elements of type `N`, with shape and stride order fixed at compile time.
@@ -33,14 +32,14 @@ pub fn Static(shape_: []const usize, N: type, order: array.Order) type {
         pub const is_static = true;
         pub const ndim = shape_.len;
         pub const shape = blk: {
-            var shape_arr: [array.max_dimensions]usize = .{0} ** array.max_dimensions;
+            var shape_arr: [array.max_dimensions]usize = @splat(0);
             for (0..ndim) |i| {
                 shape_arr[i] = shape_[i];
             }
             break :blk shape_arr;
         };
         pub const strides = blk: {
-            var strides_arr: [array.max_dimensions]usize = .{0} ** array.max_dimensions;
+            var strides_arr: [array.max_dimensions]usize = @splat(0);
             var size_: usize = 1;
             for (0..ndim) |i| {
                 const idx: usize = if (order == .f) i else ndim - i - 1;
@@ -142,7 +141,7 @@ pub fn Static(shape_: []const usize, N: type, order: array.Order) type {
         /// ## Errors
         /// * `array.Error.PositionOutOfBounds`: If `index` is out of bounds.
         pub fn get(self: array.Static(shape_, N, order), index: []const usize) !N {
-            try arrutils.checkIndex(shape[0..ndim], index);
+            try utils.checkIndex(shape[0..ndim], index);
 
             return self.getAssumeInBounds(index);
         }
@@ -174,7 +173,7 @@ pub fn Static(shape_: []const usize, N: type, order: array.Order) type {
         /// ## Errors
         /// * `array.Error.PositionOutOfBounds`: If `index` is out of bounds.
         pub fn set(self: *array.Static(shape_, N, order), index: []const usize, value: N) !void {
-            try arrutils.checkIndex(self.shape[0..self.ndim], index);
+            try utils.checkIndex(self.shape[0..self.ndim], index);
 
             self.setAssumeInBounds(index, value);
         }
@@ -202,7 +201,7 @@ pub fn Static(shape_: []const usize, N: type, order: array.Order) type {
         /// ## Returns
         /// `array.Dense(N)`: The dense view of the array.
         pub fn denseView(self: *array.Static(shape_, N, order)) array.Dense(N) {
-            var dense_strides: [array.max_dimensions]isize = .{0} ** array.max_dimensions;
+            var dense_strides: [array.max_dimensions]isize = @splat(0);
             for (0..ndim) |i| {
                 dense_strides[i] = numeric.cast(isize, strides[i]);
             }
@@ -250,7 +249,7 @@ pub fn Static(shape_: []const usize, N: type, order: array.Order) type {
                     }
                     try writer.writeAll("):\n\n");
 
-                    return arrutils.format(self, num_fmt, shape[0..ndim], writer);
+                    return utils.format(self, num_fmt, shape[0..ndim], writer);
                 }
             };
         }

@@ -1,4 +1,5 @@
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
 pub fn Im(X: type) type {
@@ -66,4 +67,57 @@ pub fn im(x: anytype) numeric.Im(@TypeOf(x)) {
             return Impl.im(x);
         },
     }
+}
+
+/// Performs computation of the imaginary part of a numeric `x` into a numeric `o`.
+///
+/// ## Signature
+/// ```zig
+/// numeric.imInto(o: *O, x: X) void
+/// ```
+///
+/// ## Arguments
+/// * `o` (`anytype`): The output operand.
+/// * `x` (`anytype`): The numeric value to get the imaginary part of.
+///
+/// ## Returns
+/// `void`
+///
+/// ## Custom type support
+/// This function supports custom numeric types via specific method
+/// implementations.
+///
+/// `O` or `X` should implement the required `imInto` method. The expected
+/// signature and behavior of `imInto` are as follows:
+/// * `fn imInto(*O, X) void`: Computes the imaginary part of `x` and stores it in `o`.
+///
+/// If neither `O` nor `X` implement the required `imInto` method, the function
+/// will fall back to using `numeric.set` with the result of `numeric.im`,
+/// potentially resulting in a less efficient implementation. In this case, `O`
+/// and `X` must adhere to the requirements of these functions.
+pub fn imInto(o: anytype, x: anytype) void {
+    comptime var O: type = @TypeOf(o);
+    const X: type = @TypeOf(x);
+
+    comptime if (!meta.isPointer(O) or meta.isConstPointer(O) or
+        !meta.isNumeric(meta.Child(O)) or
+        !meta.isNumeric(X))
+        @compileError("zsl.numeric.imInto: o must be a mutable one-item pointer to a numeric, and x must be a numeric, got \n\to: " ++ @typeName(O) ++ "\n\tx: " ++ @typeName(X) ++ "\n");
+
+    O = meta.Child(O);
+
+    if (comptime meta.isCustomNumeric(O)) {
+        if (comptime meta.isCustomNumeric(X)) { // O and X both custom
+            if (comptime meta.anyHasMethod(&.{ O, X }, "imInto", fn (*O, X) void, &.{ *O, X })) |Impl|
+                return Impl.imInto(o, x);
+        } else { // only O custom
+            if (comptime meta.hasMethod(O, "imInto", fn (*O, X) void, &.{ *O, X }))
+                return O.imInto(o, x);
+        }
+    } else if (comptime meta.isCustomNumeric(X)) { // only X custom
+        if (comptime meta.hasMethod(X, "imInto", fn (*O, X) void, &.{ *O, X }))
+            return X.imInto(o, x);
+    }
+
+    return numeric.set(o, numeric.im(x));
 }

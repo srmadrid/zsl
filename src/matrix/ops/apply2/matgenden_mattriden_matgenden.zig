@@ -1,5 +1,5 @@
-const int = @import("../../../int.zig");
 const meta = @import("../../../meta.zig");
+
 const numeric = @import("../../../numeric.zig");
 
 pub fn apply2IntoUnchecked(o: anytype, x: anytype, y: anytype, comptime opInto: anytype) void {
@@ -36,7 +36,7 @@ fn k_apply2IntoUnchecked(o: anytype, x: anytype, y: anytype, comptime opInto: an
         while (j < o.cols) : (j += 1) {
             var i: usize = 0;
             if (comptime meta.uploOf(X) == .upper) {
-                while (i < int.min(j, o.rows)) : (i += 1) {
+                while (i < numeric.min(j, o.rows)) : (i += 1) {
                     opInto(
                         &o.data[o._index(i, j)],
                         if (comptime noconj_o == noconj_x)
@@ -50,7 +50,7 @@ fn k_apply2IntoUnchecked(o: anytype, x: anytype, y: anytype, comptime opInto: an
                     );
                 }
             } else {
-                while (i < int.min(j, o.rows)) : (i += 1) {
+                while (i < numeric.min(j, o.rows)) : (i += 1) {
                     opInto(
                         &o.data[o._index(i, j)],
                         numeric.cast(meta.Numeric(X), 0),
@@ -86,7 +86,7 @@ fn k_apply2IntoUnchecked(o: anytype, x: anytype, y: anytype, comptime opInto: an
                     );
             }
 
-            i = int.min(j + 1, o.rows);
+            i = numeric.min(j + 1, o.rows);
             if (comptime meta.uploOf(X) == .lower) {
                 while (i < o.rows) : (i += 1) {
                     opInto(
@@ -119,7 +119,7 @@ fn k_apply2IntoUnchecked(o: anytype, x: anytype, y: anytype, comptime opInto: an
         while (i < o.rows) : (i += 1) {
             var j: usize = 0;
             if (comptime meta.uploOf(X) == .lower) {
-                while (j < int.min(i, o.cols)) : (j += 1) {
+                while (j < numeric.min(i, o.cols)) : (j += 1) {
                     opInto(
                         &o.data[o._index(i, j)],
                         if (comptime noconj_o == noconj_x)
@@ -133,7 +133,7 @@ fn k_apply2IntoUnchecked(o: anytype, x: anytype, y: anytype, comptime opInto: an
                     );
                 }
             } else {
-                while (j < int.min(i, o.cols)) : (j += 1) {
+                while (j < numeric.min(i, o.cols)) : (j += 1) {
                     opInto(
                         &o.data[o._index(i, j)],
                         numeric.cast(meta.Numeric(X), 0),
@@ -169,7 +169,7 @@ fn k_apply2IntoUnchecked(o: anytype, x: anytype, y: anytype, comptime opInto: an
                     );
             }
 
-            j = int.min(i + 1, o.cols);
+            j = numeric.min(i + 1, o.cols);
             if (comptime meta.uploOf(X) == .upper) {
                 while (j < o.cols) : (j += 1) {
                     opInto(

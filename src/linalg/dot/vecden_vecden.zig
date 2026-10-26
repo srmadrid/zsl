@@ -1,7 +1,8 @@
-const linalg = @import("../../linalg.zig");
-const meta = @import("../../meta.zig");
 const numeric = @import("../../numeric.zig");
 
+const linalg = @import("../../linalg.zig");
+
+// Wrong
 pub fn dotUnchecked(x: anytype, y: anytype) linalg.Dot(@TypeOf(x), @TypeOf(y)) {
     const X = @TypeOf(x);
     const Y = @TypeOf(y);

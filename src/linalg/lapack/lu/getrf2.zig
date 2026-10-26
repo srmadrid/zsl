@@ -1,8 +1,10 @@
-const int = @import("../../../int.zig");
-const linalg = @import("../../../linalg.zig");
-const matrix = @import("../../../matrix.zig");
 const meta = @import("../../../meta.zig");
+
 const numeric = @import("../../../numeric.zig");
+const matrix = @import("../../../matrix.zig");
+
+const linalg = @import("../../../linalg.zig");
+
 const utils = @import("../utils.zig");
 
 /// Computes the LU factorization of a general matrix, defined as:
@@ -52,7 +54,7 @@ const utils = @import("../utils.zig");
 ///   `ipiv[i]`.
 ///
 /// ## Returns
-/// `usize`: `int.highest(usize)` if successful, or `i` if `uᵢᵢ` is exactly
+/// `usize`: `numeric.highest(usize)` if successful, or `i` if `uᵢᵢ` is exactly
 /// zero.
 ///
 /// ## Errors
@@ -71,7 +73,7 @@ pub fn getrf2(
     comptime if (!meta.isManyItemPointer(A) or meta.isConstPointer(A) or !meta.isNumeric(meta.Child(A)))
         @compileError("zsl.linalg.lapack.getrf2: a must be a mutable many-item pointer to numerics, got \n\ta: " ++ @typeName(A) ++ "\n");
 
-    if (lda < int.max(1, if (layout == .col_major) m else n))
+    if (lda < numeric.max(1, if (layout == .col_major) m else n))
         return linalg.lapack.Error.InvalidArgument;
 
     return k_getrf2(layout, m, n, a, lda, ipiv);
@@ -87,7 +89,7 @@ fn k_getrf2(
 ) usize {
     const A: type = meta.Child(@TypeOf(a));
 
-    var info = int.highest(usize);
+    var info = numeric.highest(usize);
 
     // Quick return if possible.
     if (m == 0 or n == 0)
@@ -142,7 +144,7 @@ fn k_getrf2(
         }
     } else {
         // Use recursive code.
-        const n1 = int.div(int.min(m, n), 2);
+        const n1 = numeric.div(numeric.min(m, n), 2);
         const n2 = n - n1;
 
         //         ┌     ┐
@@ -158,7 +160,7 @@ fn k_getrf2(
             ipiv,
         );
 
-        if (info == int.highest(usize) and iinfo != int.highest(usize))
+        if (info == numeric.highest(usize) and iinfo != numeric.highest(usize))
             info = iinfo;
 
         //                        ┌     ┐
@@ -221,10 +223,10 @@ fn k_getrf2(
         );
 
         // Adjust info and the pivot indices.
-        if (info == int.highest(usize) and iinfo != int.highest(usize))
+        if (info == numeric.highest(usize) and iinfo != numeric.highest(usize))
             info = iinfo + n1;
 
-        for (n1..int.min(m, n)) |i| {
+        for (n1..numeric.min(m, n)) |i| {
             ipiv[i] += n1;
         }
 
@@ -235,7 +237,7 @@ fn k_getrf2(
             a,
             lda,
             n1,
-            int.min(m, n),
+            numeric.min(m, n),
             ipiv,
             1,
         ) catch unreachable;

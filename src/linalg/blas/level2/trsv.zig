@@ -1,14 +1,11 @@
-const std = @import("std");
-
 const options = @import("options");
 
-const float = @import("../../../float.zig");
-const int = @import("../../../int.zig");
-const linalg = @import("../../../linalg.zig");
-const matrix = @import("../../../matrix.zig");
 const meta = @import("../../../meta.zig");
+
 const numeric = @import("../../../numeric.zig");
-const thread = @import("../../../thread.zig");
+const matrix = @import("../../../matrix.zig");
+
+const linalg = @import("../../../linalg.zig");
 
 /// Solves a system of linear equations, whose coefficients are in a triangular
 /// matrix, defined as:
@@ -92,7 +89,7 @@ pub fn trsv(
     A = meta.Child(A);
     X = meta.Child(X);
 
-    if (lda < int.max(1, n) or incx == 0)
+    if (lda < numeric.max(1, n) or incx == 0)
         return linalg.blas.Error.InvalidArgument;
 
     const eff_uplo = if (layout == .col_major) uplo else uplo.invert();
@@ -128,14 +125,14 @@ pub fn k_trsv(
 
     if (transa == .no_trans or transa == .conj_no_trans) {
         // Form `x = A⁻¹ x` or `x = A̅⁻¹ x`.
-        const unroll = 2 * (std.simd.suggestVectorLength(numeric.Fma(X, A, X)) orelse 2);
-        comptime var tile_size = int.max(1, ((3 * options.l1_size) / 4) / (@sizeOf(X) + @sizeOf(A)));
-        tile_size = comptime int.max(1, tile_size -| (tile_size % unroll));
+        const unroll = 2 * (meta.suggestVectorLength(numeric.Fma(X, A, X)) orelse 2);
+        comptime var tile_size = numeric.max(1, ((3 * options.l1_size) / 4) / (@sizeOf(X) + @sizeOf(A)));
+        tile_size = comptime numeric.max(1, tile_size -| (tile_size % unroll));
 
         if (uplo == .lower) {
             var tile_j: usize = 0;
             while (tile_j < n) : (tile_j += tile_size) {
-                const c_end = int.min(tile_j + tile_size, n);
+                const c_end = numeric.min(tile_j + tile_size, n);
 
                 var j: usize = tile_j;
                 while (j < c_end) : (j += 1) {
@@ -156,7 +153,7 @@ pub fn k_trsv(
 
                     if (incx == 1) {
                         var i: usize = j + 1;
-                        while (i < (c_end / unroll) * unroll) : (i += unroll) {
+                        while (i + unroll <= c_end) : (i += unroll) {
                             inline for (0..unroll) |u| {
                                 numeric.fmaInto(
                                     &x[i + u],
@@ -203,7 +200,7 @@ pub fn k_trsv(
                 if (c_end < n) {
                     var tile_i: usize = c_end;
                     while (tile_i < n) : (tile_i += tile_size) {
-                        const r_end = int.min(tile_i + tile_size, n);
+                        const r_end = numeric.min(tile_i + tile_size, n);
                         const r_len = r_end - tile_i;
                         var local_x: [tile_size]X = undefined;
 
@@ -229,7 +226,7 @@ pub fn k_trsv(
                             const temp = numeric.neg(x[numeric.cast(usize, kx + numeric.cast(isize, j) * incx)]);
 
                             var i: usize = 0;
-                            while (i < (r_len / unroll) * unroll) : (i += unroll) {
+                            while (i + unroll <= r_len) : (i += unroll) {
                                 inline for (0..unroll) |u| {
                                     numeric.fmaInto(
                                         &px[i + u],
@@ -276,7 +273,7 @@ pub fn k_trsv(
             while (ct > 0) {
                 ct -= 1;
                 const tile_j = ct * tile_size;
-                const c_end = int.min(tile_j + tile_size, n);
+                const c_end = numeric.min(tile_j + tile_size, n);
 
                 var j: usize = c_end;
                 while (j > tile_j) {
@@ -298,7 +295,7 @@ pub fn k_trsv(
 
                     if (incx == 1) {
                         var i: usize = tile_j;
-                        while (i < (j / unroll) * unroll) : (i += unroll) {
+                        while (i + unroll <= j) : (i += unroll) {
                             inline for (0..unroll) |u| {
                                 numeric.fmaInto(
                                     &x[i + u],
@@ -345,7 +342,7 @@ pub fn k_trsv(
                 if (tile_j > 0) {
                     var tile_i: usize = 0;
                     while (tile_i < tile_j) : (tile_i += tile_size) {
-                        const r_end = int.min(tile_i + tile_size, tile_j);
+                        const r_end = numeric.min(tile_i + tile_size, tile_j);
                         const r_len = r_end - tile_i;
                         var local_x: [tile_size]X = undefined;
 
@@ -371,7 +368,7 @@ pub fn k_trsv(
                             const temp = numeric.neg(x[numeric.cast(usize, kx + numeric.cast(isize, j) * incx)]);
 
                             var i: usize = 0;
-                            while (i < (r_len / unroll) * unroll) : (i += unroll) {
+                            while (i + unroll <= r_len) : (i += unroll) {
                                 inline for (0..unroll) |u| {
                                     numeric.fmaInto(
                                         &px[i + u],
@@ -416,14 +413,14 @@ pub fn k_trsv(
         }
     } else {
         // Form `x = A⁻ᵀ * x` or `x = A⁻ᴴ * x`.
-        const unroll = 2 * (std.simd.suggestVectorLength(meta.Accumulator(numeric.Mul(A, X))) orelse 2);
-        comptime var tile_size = int.max(1, ((3 * options.l1_size) / 4) / (@sizeOf(meta.Accumulator(numeric.Mul(A, X))) + @sizeOf(X) + @sizeOf(A)));
-        tile_size = comptime int.max(1, tile_size -| (tile_size % unroll));
+        const unroll = 2 * (meta.suggestVectorLength(meta.Accumulator(numeric.Mul(A, X))) orelse 2);
+        comptime var tile_size = numeric.max(1, ((3 * options.l1_size) / 4) / (@sizeOf(meta.Accumulator(numeric.Mul(A, X))) + @sizeOf(X) + @sizeOf(A)));
+        tile_size = comptime numeric.max(1, tile_size -| (tile_size % unroll));
 
         if (uplo == .upper) {
             var tile_i: usize = 0;
             while (tile_i < n) : (tile_i += tile_size) {
-                const i_end = int.min(tile_i + tile_size, n);
+                const i_end = numeric.min(tile_i + tile_size, n);
                 const i_len = i_end - tile_i;
 
                 if (tile_i > 0) {
@@ -432,7 +429,7 @@ pub fn k_trsv(
 
                     var tile_j: usize = 0;
                     while (tile_j < tile_i) : (tile_j += tile_size) {
-                        const j_end = int.min(tile_j + tile_size, tile_i);
+                        const j_end = numeric.min(tile_j + tile_size, tile_i);
                         const j_len = j_end - tile_j;
                         var local_x: [tile_size]X = undefined;
 
@@ -458,7 +455,7 @@ pub fn k_trsv(
                             var sums: [unroll]meta.Accumulator(numeric.Mul(A, X)) = @splat(numeric.cast(meta.Accumulator(numeric.Mul(A, X)), 0));
 
                             var j: usize = 0;
-                            while (j < (j_len / unroll) * unroll) : (j += unroll) {
+                            while (j + unroll <= j_len) : (j += unroll) {
                                 inline for (0..unroll) |u| {
                                     numeric.fmaInto(
                                         &sums[u],
@@ -553,7 +550,7 @@ pub fn k_trsv(
             while (rt > 0) {
                 rt -= 1;
                 const tile_i = rt * tile_size;
-                const i_end = int.min(tile_i + tile_size, n);
+                const i_end = numeric.min(tile_i + tile_size, n);
                 const i_len = i_end - tile_i;
 
                 if (i_end < n) {
@@ -562,7 +559,7 @@ pub fn k_trsv(
 
                     var tile_j: usize = i_end;
                     while (tile_j < n) : (tile_j += tile_size) {
-                        const j_end = int.min(tile_j + tile_size, n);
+                        const j_end = numeric.min(tile_j + tile_size, n);
                         const j_len = j_end - tile_j;
                         var local_x: [tile_size]X = undefined;
 
@@ -588,7 +585,7 @@ pub fn k_trsv(
                             var sums: [unroll]meta.Accumulator(numeric.Mul(A, X)) = @splat(numeric.cast(meta.Accumulator(numeric.Mul(A, X)), 0));
 
                             var j: usize = 0;
-                            while (j < (j_len / unroll) * unroll) : (j += unroll) {
+                            while (j + unroll <= j_len) : (j += unroll) {
                                 inline for (0..unroll) |u| {
                                     numeric.fmaInto(
                                         &sums[u],

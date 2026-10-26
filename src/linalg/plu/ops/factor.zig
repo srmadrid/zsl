@@ -1,7 +1,8 @@
 const std = @import("std");
 
-const linalg = @import("../../../linalg.zig");
 const meta = @import("../../../meta.zig");
+
+const linalg = @import("../../../linalg.zig");
 
 pub fn Factor(comptime X: type) type {
     comptime if (!meta.isGeneralMatrix(X))
@@ -25,7 +26,7 @@ pub fn factor(x: anytype) !linalg.plu.Factor(@TypeOf(x)) {
 
     var result = R.init;
 
-    try factorIntoUnchecked(&result, x);
+    try linalg.plu.factorIntoUnchecked(&result, x);
 
     return result;
 }
@@ -51,7 +52,7 @@ pub fn factorAlloc(allocator: std.mem.Allocator, x: anytype) !linalg.plu.Factor(
         else => @compileError("zsl.linalg.plu.factorAlloc: not implemented yet for x: " ++ @typeName(X) ++ "\n"),
     };
 
-    try factorIntoUnchecked(&result, x);
+    try linalg.plu.factorIntoUnchecked(&result, x);
 
     return result;
 }
@@ -74,15 +75,18 @@ pub fn factorInto(o: anytype, x: anytype) !void {
 
     if (comptime @hasDecl(meta.Child(O), "is_static") and meta.Child(O).is_static and meta.isStaticMatrix(X)) {
         if (comptime o_rows != x_rows or o_cols != x_cols)
-            @compileError("zsl.linalg.plu.factorInto: static plu object o and static matrix xmust have equal compile time dimensions, got\n\to: *" ++
+            @compileError("zsl.linalg.plu.factorInto: static plu object o and static matrix x must have equal compile time dimensions, got\n\to: *" ++
                 @typeName(O) ++ "\n\tx: " ++ @typeName(X) ++ "\n");
     }
+
+    if (o_rows != x_rows or o_cols != x_cols)
+        return linalg.Error.DimensionMismatch;
 
     if (comptime @hasDecl(meta.Child(O), "is_sparse") and meta.Child(O).is_sparse) {
         // nnz checks
     }
 
-    return factorIntoUnchecked(o, x);
+    return linalg.plu.factorIntoUnchecked(o, x);
 }
 
 pub fn factorIntoUnchecked(o: anytype, x: anytype) !void {
@@ -112,7 +116,7 @@ pub fn factorIntoUnchecked(o: anytype, x: anytype) !void {
             // .sparse => try @import("factor/plusta_matgenspa.zig").factorIntoUnchecked(o, x),
             .numeric => unreachable,
             else => @compileError("zsl.linalg.plu.factorIntoUnchecked: not implemented yet for o: *" ++
-                @typeName(O) ++ "x: " ++ @typeName(X) ++ "\n"),
+                @typeName(O) ++ "\n\tx: " ++ @typeName(X) ++ "\n"),
         },
         .dense => switch (comptime meta.matrixStorage(X)) {
             .static => try @import("factor/pluden_matgensta.zig").factorIntoUnchecked(o, x),
@@ -120,14 +124,14 @@ pub fn factorIntoUnchecked(o: anytype, x: anytype) !void {
             // .sparse => try @import("factor/pluden_matgenspa.zig").factorIntoUnchecked(o, x),
             .numeric => unreachable,
             else => @compileError("zsl.linalg.plu.factorIntoUnchecked: not implemented yet for o: *" ++
-                @typeName(O) ++ "x: " ++ @typeName(X) ++ "\n"),
+                @typeName(O) ++ "\n\tx: " ++ @typeName(X) ++ "\n"),
         },
         .sparse => switch (comptime meta.matrixStorage(X)) {
             // .sparse => try @import("factor/pluspa_matgenspa.zig").factorIntoUnchecked(o, x),
             .sparse => @compileError("zsl.linalg.plu.factorIntoUnchecked: not implemented yet for o: *" ++
-                @typeName(O) ++ "x: " ++ @typeName(X) ++ "\n"),
+                @typeName(O) ++ "\n\tx: " ++ @typeName(X) ++ "\n"),
             else => @compileError("zsl.linalg.plu.factorIntoUnchecked: o cannot point to a sparse plu object if the result is static or dense, got\n\to: *" ++
-                @typeName(O) ++ "x: " ++ @typeName(X) ++ "\n"),
+                @typeName(O) ++ "\n\tx: " ++ @typeName(X) ++ "\n"),
         },
         .numeric => unreachable,
     }

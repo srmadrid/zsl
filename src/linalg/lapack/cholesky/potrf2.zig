@@ -1,8 +1,10 @@
-const int = @import("../../../int.zig");
-const linalg = @import("../../../linalg.zig");
-const matrix = @import("../../../matrix.zig");
 const meta = @import("../../../meta.zig");
+
 const numeric = @import("../../../numeric.zig");
+const matrix = @import("../../../matrix.zig");
+
+const linalg = @import("../../../linalg.zig");
+
 const utils = @import("../utils.zig");
 
 /// Computes Cholesky factorization of a real symmetric or complex Hermitian
@@ -66,7 +68,7 @@ const utils = @import("../utils.zig");
 ///   calling (sub)program. Must be greater than or equal to `max(1, n)`.
 ///
 /// ## Returns
-/// `usize`: `int.highest(usize)` if successful, or `i` if `uᵢᵢ` is exactly
+/// `usize`: `numeric.highest(usize)` if successful, or `i` if `uᵢᵢ` is exactly
 /// zero.
 ///
 /// ## Errors
@@ -83,7 +85,7 @@ pub fn potrf2(
     comptime if (!meta.isManyItemPointer(A) or meta.isConstPointer(A) or !meta.isNumeric(meta.Child(A)))
         @compileError("zsl.linalg.lapack.potrf2: a must be a mutable many-item pointer to numerics, got \n\ta: " ++ @typeName(A) ++ "\n");
 
-    if (lda < int.max(1, n))
+    if (lda < numeric.max(1, n))
         return linalg.lapack.Error.InvalidArgument;
 
     return k_potrf2(layout, uplo, n, a, lda);
@@ -98,7 +100,7 @@ fn k_potrf2(
 ) usize {
     // Quick return if possible.
     if (n == 0)
-        return int.highest(usize);
+        return numeric.highest(usize);
 
     if (n == 1) {
         // Test for non-positive-definiteness.
@@ -110,7 +112,7 @@ fn k_potrf2(
         numeric.sqrtInto(&a[0], ajj);
     } else {
         // Use recursive code.
-        const n1 = int.div(n, 2);
+        const n1 = numeric.div(n, 2);
         const n2 = n - n1;
 
         // Factor `A₁₁`.
@@ -122,7 +124,7 @@ fn k_potrf2(
             lda,
         );
 
-        if (iinfo != int.highest(usize))
+        if (iinfo != numeric.highest(usize))
             return iinfo;
 
         if (uplo == .upper) {
@@ -167,7 +169,7 @@ fn k_potrf2(
                 lda,
             );
 
-            if (iinfo != int.highest(usize))
+            if (iinfo != numeric.highest(usize))
                 return iinfo + n1;
         } else {
             // Compute the Cholesky factorization `A = L Lᵀ` or `A = L Lᴴ`.
@@ -211,10 +213,10 @@ fn k_potrf2(
                 lda,
             );
 
-            if (iinfo != int.highest(usize))
+            if (iinfo != numeric.highest(usize))
                 return iinfo + n1;
         }
     }
 
-    return int.highest(usize);
+    return numeric.highest(usize);
 }

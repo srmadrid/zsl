@@ -1,13 +1,9 @@
-const std = @import("std");
-
-const options = @import("options");
-
-const int = @import("../../../int.zig");
-const linalg = @import("../../../linalg.zig");
-const matrix = @import("../../../matrix.zig");
 const meta = @import("../../../meta.zig");
+
 const numeric = @import("../../../numeric.zig");
-const thread = @import("../../../thread.zig");
+const matrix = @import("../../../matrix.zig");
+
+const linalg = @import("../../../linalg.zig");
 
 /// Performs a Hermitian rank-`k` update defined as:
 ///
@@ -89,7 +85,7 @@ pub fn herk(
     const ncola: usize = if (transa == .no_trans) k else n;
 
     if (layout == .col_major) {
-        if (transa == .trans or transa == .conj_no_trans or lda < int.max(1, nrowa) or ldc < int.max(1, n))
+        if (transa == .trans or transa == .conj_no_trans or lda < numeric.max(1, nrowa) or ldc < numeric.max(1, n))
             return linalg.blas.Error.InvalidArgument;
 
         // Quick return if possible.
@@ -119,7 +115,7 @@ pub fn herk(
 
         return k_herk(uplo, transa, n, k, alpha, a, lda, beta, c, ldc);
     } else {
-        if (transa == .trans or transa == .conj_no_trans or lda < int.max(1, ncola) or ldc < int.max(1, n))
+        if (transa == .trans or transa == .conj_no_trans or lda < numeric.max(1, ncola) or ldc < numeric.max(1, n))
             return linalg.blas.Error.InvalidArgument;
 
         // Quick return if possible.

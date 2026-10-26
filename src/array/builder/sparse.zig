@@ -3,10 +3,9 @@ const std = @import("std");
 const meta = @import("../../meta.zig");
 
 const numeric = @import("../../numeric.zig");
-
 const array = @import("../../array.zig");
 
-const arrutils = @import("../utils.zig");
+const utils = @import("../utils.zig");
 
 /// Sparse builder array type, represented in COO format. Two arrays are used
 /// to store the indices and values of the non-zero entries. Indices are not
@@ -36,10 +35,10 @@ pub fn Sparse(N: type) type {
 
         pub const empty: array.builder.Sparse(N) = .{
             .data = &.{},
-            .idx = .{&.{}} ** array.max_dimensions,
+            .idx = @splat(&.{}),
             .nnz = 0,
             .ndim = 0,
-            .shape = .{0} ** array.max_dimensions,
+            .shape = @splat(0),
             ._dlen = 0,
             ._ilen = 0,
         };
@@ -75,7 +74,7 @@ pub fn Sparse(N: type) type {
             }
 
             const ndim = shape.len;
-            var builder_shape: [array.max_dimensions]usize = .{0} ** array.max_dimensions;
+            var builder_shape: [array.max_dimensions]usize = @splat(0);
             for (0..ndim) |d| {
                 builder_shape[d] = shape[d];
             }
@@ -176,7 +175,7 @@ pub fn Sparse(N: type) type {
         ///   when resizing the internal buffers.
         /// * `array.Error.PositionOutOfBounds`: If `index` is out of bounds.
         pub fn append(self: *array.builder.Sparse(N), allocator: std.mem.Allocator, index: []const usize, value: N) !void {
-            try arrutils.checkIndex(self.shape[0..self.ndim], index);
+            try utils.checkIndex(self.shape[0..self.ndim], index);
 
             if (self.nnz == self._dlen or self.nnz == self._ilen) {
                 var new_nnz = self.nnz * 2;
@@ -303,14 +302,14 @@ pub fn Sparse(N: type) type {
 
                 return .{
                     .data = &.{},
-                    .idx = .{&[_]usize{}} ** array.max_dimensions,
-                    .ptr = .{&[_]usize{}} ** array.max_dimensions,
+                    .idx = @splat(&[_]usize{}),
+                    .ptr = @splat(&[_]usize{}),
                     .nnz = 0,
                     .ndim = self.ndim,
                     .shape = self.shape,
                     ._dlen = 0,
-                    ._ilen = .{0} ** array.max_dimensions,
-                    ._plen = .{0} ** array.max_dimensions,
+                    ._ilen = @splat(0),
+                    ._plen = @splat(0),
                     .flags = .{ .owns_data = false },
                 };
             }
@@ -348,7 +347,7 @@ pub fn Sparse(N: type) type {
             std.mem.sortUnstable(usize, perm, Context{ .idx = &self.idx, .ndim = self.ndim }, Context.lessThan);
 
             var unique_nnz: usize = 1;
-            var fiber_count: [array.max_dimensions]usize = .{0} ** array.max_dimensions;
+            var fiber_count: [array.max_dimensions]usize = @splat(0);
 
             if (self.ndim >= 2) {
                 for (0..self.ndim - 1) |k| {
@@ -391,8 +390,8 @@ pub fn Sparse(N: type) type {
 
             var idx: [array.max_dimensions][*]usize = undefined;
             var ptr: [array.max_dimensions][*]usize = undefined;
-            var _ilen: [array.max_dimensions]usize = .{0} ** array.max_dimensions;
-            var _plen: [array.max_dimensions]usize = .{0} ** array.max_dimensions;
+            var _ilen: [array.max_dimensions]usize = @splat(0);
+            var _plen: [array.max_dimensions]usize = @splat(0);
 
             var n_idx_alloc: usize = 0;
             var n_ptr_alloc: usize = 0;
@@ -429,7 +428,7 @@ pub fn Sparse(N: type) type {
 
             const leaf_mode: usize = if (comptime order == .c) self.ndim - 1 else 0;
 
-            var fiber_pos: [array.max_dimensions]usize = .{0} ** array.max_dimensions;
+            var fiber_pos: [array.max_dimensions]usize = @splat(0);
             var write_pos: usize = 0;
 
             var acc_val: N = undefined;

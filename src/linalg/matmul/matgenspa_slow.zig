@@ -2,10 +2,6 @@ const meta = @import("../../meta.zig");
 
 const numeric = @import("../../numeric.zig");
 
-const int = @import("../../int.zig");
-
-const linalg = @import("../../linalg.zig");
-
 pub fn matmulIntoUnchecked(o: anytype, x: anytype, y: anytype) void {
     const X: type = @TypeOf(x);
     const O: type = meta.Child(@TypeOf(o));

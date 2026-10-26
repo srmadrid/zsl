@@ -1,6 +1,7 @@
 const options = @import("options");
 
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
 pub fn Sub(X: type, Y: type) type {
@@ -119,7 +120,7 @@ pub fn sub(x: anytype, y: anytype) numeric.Sub(@TypeOf(x), @TypeOf(y)) {
             .dyadic => return @import("add/dyadic.zig").add(numeric.cast(R, x), numeric.neg(numeric.cast(R, y))),
             .complex => return .{
                 .re = numeric.cast(numeric.Re(R), numeric.sub(numeric.re(x), numeric.re(y))),
-                .im = numeric.cast(numeric.Im(R), numeric.sub(numeric.im(x), numeric.im(y))),
+                .im = numeric.neg(numeric.cast(numeric.Im(R), numeric.im(y))),
             },
             .custom => unreachable,
         },
@@ -133,7 +134,7 @@ pub fn sub(x: anytype, y: anytype) numeric.Sub(@TypeOf(x), @TypeOf(y)) {
             .dyadic => return @import("add/dyadic.zig").add(numeric.cast(R, x), numeric.neg(numeric.cast(R, y))),
             .complex => return .{
                 .re = numeric.cast(numeric.Re(R), numeric.sub(numeric.re(x), numeric.re(y))),
-                .im = numeric.cast(numeric.Im(R), numeric.sub(numeric.im(x), numeric.im(y))),
+                .im = numeric.neg(numeric.cast(numeric.Im(R), numeric.im(y))),
             },
             .custom => unreachable,
         },
@@ -142,7 +143,7 @@ pub fn sub(x: anytype, y: anytype) numeric.Sub(@TypeOf(x), @TypeOf(y)) {
             .dyadic => return @import("add/dyadic.zig").add(numeric.cast(R, x), numeric.neg(numeric.cast(R, y))),
             .complex => return .{
                 .re = numeric.cast(numeric.Re(R), numeric.sub(numeric.re(x), numeric.re(y))),
-                .im = numeric.cast(numeric.Im(R), numeric.sub(numeric.im(x), numeric.im(y))),
+                .im = numeric.neg(numeric.cast(numeric.Im(R), numeric.im(y))),
             },
             .custom => unreachable,
         },
@@ -150,14 +151,14 @@ pub fn sub(x: anytype, y: anytype) numeric.Sub(@TypeOf(x), @TypeOf(y)) {
             .bool, .int, .float, .dyadic => return @import("add/dyadic.zig").add(numeric.cast(R, x), numeric.neg(numeric.cast(R, y))),
             .complex => return .{
                 .re = numeric.cast(numeric.Re(R), numeric.sub(numeric.re(x), numeric.re(y))),
-                .im = numeric.cast(numeric.Im(R), numeric.sub(numeric.im(x), numeric.im(y))),
+                .im = numeric.cast(numeric.Im(R), numeric.neg(numeric.im(y))),
             },
             .custom => unreachable,
         },
         .complex => switch (comptime meta.numericType(Y)) {
             .bool, .int, .float, .dyadic => return .{
                 .re = numeric.cast(numeric.Re(R), numeric.sub(numeric.re(x), y)),
-                .im = numeric.cast(numeric.Im(R), numeric.neg(numeric.im(x))),
+                .im = numeric.cast(numeric.Im(R), numeric.im(x)),
             },
             .complex => return .{
                 .re = numeric.cast(numeric.Re(R), numeric.sub(numeric.re(x), numeric.re(y))),

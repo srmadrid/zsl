@@ -3,11 +3,9 @@ const std = @import("std");
 const meta = @import("../../meta.zig");
 
 const numeric = @import("../../numeric.zig");
-const int = @import("../../int.zig");
-
 const matrix = @import("../../matrix.zig");
 
-const matutils = @import("../utils.zig");
+const utils = @import("../utils.zig");
 
 /// Static diagonal matrix type, represented as a contiguous array of
 /// `min(rows, cols)` elements of type `N`.
@@ -16,7 +14,7 @@ pub fn Static(rows_: comptime_int, cols_: comptime_int, N: type) type {
         @compileError("zsl.matrix.diagonal.Static: N must be a numeric type, got \n\tN = " ++ @typeName(N) ++ "\n");
 
     return struct {
-        data: [int.min(rows, cols)]N,
+        data: [numeric.min(rows, cols)]N,
 
         // Type signatures
         pub const is_matrix = true;
@@ -49,7 +47,7 @@ pub fn Static(rows_: comptime_int, cols_: comptime_int, N: type) type {
         pub fn initValue(value: N) matrix.diagonal.Static(rows, cols, N) {
             const mat: matrix.diagonal.Static(N) = .init;
 
-            inline for (0..(comptime int.min(rows, cols))) |i| {
+            inline for (0..(comptime numeric.min(rows, cols))) |i| {
                 mat.data[i] = value;
             }
 
@@ -80,7 +78,7 @@ pub fn Static(rows_: comptime_int, cols_: comptime_int, N: type) type {
 
             var mat: matrix.diagonal.Static(rows, cols, N) = .init;
 
-            inline for (0..(comptime int.min(rows, cols))) |i| {
+            inline for (0..(comptime numeric.min(rows, cols))) |i| {
                 mat.data[i] = if (comptime @typeInfo(meta.ReturnTypeFromInputs(@"fn", &meta.structToArrayOfTypes(Args))) == .error_union)
                     try @call(.auto, @"fn", args)
                 else
@@ -189,7 +187,7 @@ pub fn Static(rows_: comptime_int, cols_: comptime_int, N: type) type {
         /// ## Returns
         /// `matrix.diagonal.Static(row_end - start, col_end - start, N)`: The submatrix.
         pub fn submatrixCopy(self: matrix.diagonal.Static(rows, cols, N), comptime start: usize, comptime row_end: usize, comptime col_end: usize) matrix.diagonal.Static(row_end - start, col_end - start, N) {
-            comptime if (start >= int.min(rows, cols) or
+            comptime if (start >= numeric.min(rows, cols) or
                 row_end > rows or col_end > cols or
                 row_end < start or col_end < start)
                 @compileError("zsl.matrix.diagonal.Static(rows, cols, N).submatrixCopy: Invalid range");
@@ -198,7 +196,7 @@ pub fn Static(rows_: comptime_int, cols_: comptime_int, N: type) type {
             const new_cols = col_end - start;
             var mat: matrix.diagonal.Static(new_rows, new_cols, N) = .init;
 
-            inline for (0..(comptime int.min(new_rows, new_cols))) |i| {
+            inline for (0..(comptime numeric.min(new_rows, new_cols))) |i| {
                 mat.data[i] = self.data[start + i];
             }
 
@@ -223,7 +221,7 @@ pub fn Static(rows_: comptime_int, cols_: comptime_int, N: type) type {
         /// ## Errors
         /// * `matrix.Error.InvalidRange`: If the specified range is invalid.
         pub fn submatrixView(self: matrix.diagonal.Static(rows, cols, N), start: usize, row_end: usize, col_end: usize) !matrix.diagonal.Sparse(N) {
-            if (start >= int.min(rows, cols) or
+            if (start >= numeric.min(rows, cols) or
                 row_end > rows or col_end > cols or
                 row_end < start or col_end < start)
                 return matrix.Error.InvalidRange;
@@ -251,7 +249,7 @@ pub fn Static(rows_: comptime_int, cols_: comptime_int, N: type) type {
                 pub fn format(self: matrix.diagonal.Static(rows, cols, N).Formatter(num_fmt), writer: *std.Io.Writer) !void {
                     try writer.print("zsl.matrix.diagonal.Static({d}, {d}, {s}) ({d} × {d}):\n\n", .{ rows, cols, @typeName(N), rows, cols });
 
-                    return matutils.format(self, num_fmt, rows, cols, writer);
+                    return utils.format(self, num_fmt, rows, cols, writer);
                 }
             };
         }

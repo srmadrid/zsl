@@ -3,7 +3,6 @@ const std = @import("std");
 const meta = @import("../../meta.zig");
 
 const numeric = @import("../../numeric.zig");
-
 const matrix = @import("../../matrix.zig");
 
 /// Sparse builder matrix type, represented in COO format. Three arrays are
@@ -217,7 +216,7 @@ pub fn Sparse(N: type) type {
         ///
         /// ## Errors
         /// * `std.mem.Allocator.Error.OutOfMemory`: If memory allocation fails.
-        pub fn clone(self: matrix.builder.Sparse(N), allocator: std.mem.Allocator) !Sparse(N) {
+        pub fn clone(self: matrix.builder.Sparse(N), allocator: std.mem.Allocator) !matrix.builder.Sparse(N) {
             var data: []N = try allocator.alloc(N, self.nnz);
             errdefer allocator.free(data);
             var ridx: []usize = try allocator.alloc(usize, self.nnz);

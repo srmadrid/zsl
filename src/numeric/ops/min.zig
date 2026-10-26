@@ -1,4 +1,5 @@
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
 pub fn Min(X: type, Y: type) type {
@@ -107,7 +108,7 @@ pub fn min(x: anytype, y: anytype) numeric.Min(@TypeOf(x), @TypeOf(y)) {
 
     switch (comptime meta.numericType(X)) {
         .bool => switch (comptime meta.numericType(Y)) {
-            .bool => return x or y,
+            .bool => return x and y,
             .int, .float, .dyadic => return if (numeric.lt(x, y)) numeric.cast(R, x) else numeric.cast(R, y),
             .complex => unreachable,
             .custom => unreachable,

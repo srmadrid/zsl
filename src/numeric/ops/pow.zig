@@ -1,4 +1,7 @@
+const std = @import("std");
+
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
 pub fn Pow(X: type, Y: type) type {
@@ -109,20 +112,20 @@ pub fn pow(x: anytype, y: anytype) numeric.Pow(@TypeOf(x), @TypeOf(y)) {
         .bool => switch (comptime meta.numericType(Y)) {
             .bool => unreachable,
             .int => return @import("pow/int.zig").pow(numeric.cast(R, x), numeric.cast(R, y)),
-            .float => return @import("../float/pow.zig").pow(numeric.cast(R, x), numeric.cast(R, y)),
+            .float => return std.math.pow(R, numeric.cast(R, x), numeric.cast(R, y)),
             .dyadic => @compileError("zsl.numeric.pow: not implemented for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ " yet."),
             .complex => return @import("pow/complex.zig").pow_rc(numeric.cast(numeric.Re(R), x), numeric.cast(R, y)),
             .custom => unreachable,
         },
         .int => switch (comptime meta.numericType(Y)) {
             .bool, .int => return @import("pow/int.zig").pow(numeric.cast(R, x), numeric.cast(R, y)),
-            .float => return @import("../float/pow.zig").pow(numeric.cast(R, x), numeric.cast(R, y)),
+            .float => return std.math.pow(R, numeric.cast(R, x), numeric.cast(R, y)),
             .dyadic => @compileError("zsl.numeric.pow: not implemented for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ " yet."),
             .complex => return @import("pow/complex.zig").pow_rc(numeric.cast(numeric.Re(R), x), numeric.cast(R, y)),
             .custom => unreachable,
         },
         .float => switch (comptime meta.numericType(Y)) {
-            .bool, .int, .float => return @import("../float/pow.zig").pow(numeric.cast(R, x), numeric.cast(R, y)),
+            .bool, .int, .float => std.math.pow(R, numeric.cast(R, x), numeric.cast(R, y)),
             .dyadic => @compileError("zsl.numeric.pow: not implemented for " ++ @typeName(X) ++ " and " ++ @typeName(Y) ++ " yet."),
             .complex => return @import("pow/complex.zig").pow_rc(numeric.cast(numeric.Re(R), x), numeric.cast(R, y)),
             .custom => unreachable,

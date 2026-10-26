@@ -1,4 +1,5 @@
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
 /// Returns Catalan's constant (`G`) for the given numeric type `N`. This

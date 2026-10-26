@@ -1,10 +1,9 @@
-const std = @import("std");
-
-const int = @import("../../../int.zig");
-const linalg = @import("../../../linalg.zig");
 const meta = @import("../../../meta.zig");
-const numeric = @import("../../../numeric.zig");
 const thread = @import("../../../thread.zig");
+
+const numeric = @import("../../../numeric.zig");
+
+const linalg = @import("../../../linalg.zig");
 
 /// Applies a Givens plane rotation to the vectors `x` and `y`:
 ///
@@ -180,14 +179,14 @@ fn k_rot(n: usize, x: anytype, incx: isize, y: anytype, incy: isize, c: anytype,
     const C: type = @TypeOf(c);
     const S: type = @TypeOf(s);
 
-    const unroll = 2 * int.min(
-        std.simd.suggestVectorLength(numeric.Fma(C, X, numeric.Mul(S, Y))) orelse 2,
-        std.simd.suggestVectorLength(numeric.Fma(C, Y, numeric.Neg(numeric.Mul(numeric.Conj(S), X)))) orelse 2,
+    const unroll = 2 * numeric.min(
+        meta.suggestVectorLength(numeric.Fma(C, X, numeric.Mul(S, Y))) orelse 2,
+        meta.suggestVectorLength(numeric.Fma(C, Y, numeric.Neg(numeric.Mul(numeric.Conj(S), X)))) orelse 2,
     );
 
     if (incx == 1 and incy == 1) {
         var i: usize = 0;
-        while (i < (n / unroll) * unroll) : (i += unroll) {
+        while (i + unroll <= n) : (i += unroll) {
             inline for (0..unroll) |u| {
                 const xi = x[i + u];
 
@@ -232,7 +231,7 @@ fn k_rot(n: usize, x: anytype, incx: isize, y: anytype, incy: isize, c: anytype,
         var ix: isize = if (incx < 0) (-numeric.cast(isize, n) + 1) * incx else 0;
         var iy: isize = if (incy < 0) (-numeric.cast(isize, n) + 1) * incy else 0;
         var i: usize = 0;
-        while (i < (n / unroll) * unroll) : (i += unroll) {
+        while (i + unroll <= n) : (i += unroll) {
             inline for (0..unroll) |u| {
                 const x_idx = numeric.cast(usize, ix + numeric.cast(isize, u) * incx);
                 const y_idx = numeric.cast(usize, iy + numeric.cast(isize, u) * incy);

@@ -3,11 +3,9 @@ const std = @import("std");
 const meta = @import("../../meta.zig");
 
 const numeric = @import("../../numeric.zig");
-const int = @import("../../int.zig");
-
 const matrix = @import("../../matrix.zig");
 
-const matutils = @import("../utils.zig");
+const utils = @import("../utils.zig");
 
 /// Sparse diagonal matrix type, represented as a contiguous array of
 /// `min(rows, cols)` elements of type `N`.
@@ -59,7 +57,7 @@ pub fn Sparse(N: type) type {
                 return matrix.Error.ZeroDimension;
 
             return .{
-                .data = (try allocator.alloc(N, int.min(rows, cols))).ptr,
+                .data = (try allocator.alloc(N, numeric.min(rows, cols))).ptr,
                 .rows = rows,
                 .cols = cols,
                 .flags = .{ .owns_data = true },
@@ -89,7 +87,7 @@ pub fn Sparse(N: type) type {
             const mat: matrix.diagonal.Sparse(N) = try .init(allocator, rows, cols);
 
             var i: usize = 0;
-            while (i < int.min(rows, cols)) : (i += 1) {
+            while (i < numeric.min(rows, cols)) : (i += 1) {
                 mat.data[i] = value;
             }
 
@@ -129,7 +127,7 @@ pub fn Sparse(N: type) type {
             errdefer mat.deinit(allocator);
 
             var i: usize = 0;
-            while (i < int.min(rows, cols)) : (i += 1) {
+            while (i < numeric.min(rows, cols)) : (i += 1) {
                 mat.data[i] = if (comptime @typeInfo(meta.ReturnTypeFromInputs(@"fn", &meta.structToArrayOfTypes(Args))) == .error_union)
                     try @call(.auto, @"fn", args)
                 else
@@ -177,7 +175,7 @@ pub fn Sparse(N: type) type {
         /// `void`
         pub fn deinit(self: *matrix.diagonal.Sparse(N), allocator: std.mem.Allocator) void {
             if (self.flags.owns_data) {
-                allocator.free(self.data[0..(int.min(self.rows, self.cols))]);
+                allocator.free(self.data[0..(numeric.min(self.rows, self.cols))]);
             }
 
             self.* = undefined;
@@ -290,7 +288,7 @@ pub fn Sparse(N: type) type {
             const mat: matrix.diagonal.Sparse(N) = try .init(allocator, self.rows, self.cols);
 
             var i: usize = 0;
-            while (i < int.min(mat.rows, mat.cols)) : (i += 1) {
+            while (i < numeric.min(mat.rows, mat.cols)) : (i += 1) {
                 mat.data[i] = if (self.flags.noconj) self.data[i] else numeric.conj(self.data[i]);
             }
 
@@ -315,7 +313,7 @@ pub fn Sparse(N: type) type {
         /// ## Errors
         /// * `matrix.Error.InvalidRange`: If the specified range is invalid.
         pub fn submatrixView(self: matrix.diagonal.Sparse(N), start: usize, row_end: usize, col_end: usize) !matrix.diagonal.Sparse(N) {
-            if (start >= int.min(self.rows, self.cols) or
+            if (start >= numeric.min(self.rows, self.cols) or
                 row_end > self.rows or col_end > self.cols or
                 row_end < start or col_end < start)
                 return matrix.Error.InvalidRange;
@@ -346,7 +344,7 @@ pub fn Sparse(N: type) type {
 
                     try writer.print("zsl.matrix.diagonal.Sparse({s}) ({d} × {d}):\n\n", .{ @typeName(N), rows, cols });
 
-                    return matutils.format(self, num_fmt, rows, cols, writer);
+                    return utils.format(self, num_fmt, rows, cols, writer);
                 }
             };
         }

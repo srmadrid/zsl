@@ -1,4 +1,5 @@
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
 pub fn Erf(X: type) type {
@@ -56,7 +57,7 @@ pub fn erf(x: anytype) numeric.Erf(@TypeOf(x)) {
     switch (comptime meta.numericType(X)) {
         .bool => unreachable,
         .int => unreachable,
-        .float => return @import("../float/erf.zig").erf(x),
+        .float => return @import("erf/float.zig").erf(x),
         .dyadic => @compileError("zsl.numeric.erf: not implemented for " ++ @typeName(X) ++ " yet."),
         .complex => @compileError("zsl.numeric.erf: not implemented for " ++ @typeName(X) ++ " yet."),
         .custom => {

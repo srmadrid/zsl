@@ -1,11 +1,4 @@
-const std = @import("std");
-
 const meta = @import("../../meta.zig");
-
-const numeric = @import("../../numeric.zig");
-const array = @import("../../array.zig");
-
-const arrutils = @import("../utils.zig");
 
 pub fn apply2IntoUnchecked(o: anytype, x: anytype, y: anytype, comptime opInto: anytype) void {
     comptime var O: type = @TypeOf(o);
@@ -17,7 +10,7 @@ pub fn apply2IntoUnchecked(o: anytype, x: anytype, y: anytype, comptime opInto: 
     comptime if (!meta.isPointer(O) or meta.isConstPointer(O) or !meta.isArray(meta.Child(O)) or
         (!meta.isArray(X) and !meta.isNumeric(X)) or (!meta.isArray(Y) and !meta.isNumeric(Y)) or
         (!meta.isArray(X) and !meta.isArray(Y)) or
-        opinfo != .@"fn" or opinfo.@"fn".params.len != 3)
+        opinfo != .@"fn" or opinfo.@"fn".param_types.len != 3)
         @compileError("zsl.array.apply2IntoUnchecked: o must be a mutable one-item pointer to an array, at least one of x and y must be an array, the other must be an array or a numeric, and opInto must be a function of three arguments, got\n\to: " ++
             @typeName(O) ++ "\n\tx: " ++ @typeName(X) ++ "\n\ty: " ++ @typeName(Y) ++ "\n\topInto: " ++ @typeName(OpInto) ++ "\n");
 

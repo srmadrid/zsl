@@ -3,11 +3,9 @@ const std = @import("std");
 const meta = @import("../../meta.zig");
 
 const numeric = @import("../../numeric.zig");
-const int = @import("../../int.zig");
-
 const matrix = @import("../../matrix.zig");
 
-const matutils = @import("../utils.zig");
+const utils = @import("../utils.zig");
 
 /// Sparse permutation matrix type, represented as a contiguous array of `size`
 /// elements of type `usize` holding a permutation of `0 .. size`. If
@@ -232,7 +230,7 @@ pub fn Sparse(N: type, direction_: matrix.permutation.Direction) type {
 
                     try writer.print("zsl.matrix.permutation.Sparse({s}) ({d} × {d}):\n\n", .{ @typeName(N), rows, cols });
 
-                    return matutils.format(self, num_fmt, rows, cols, writer);
+                    return utils.format(self, num_fmt, rows, cols, writer);
                 }
             };
         }

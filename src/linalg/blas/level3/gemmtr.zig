@@ -1,13 +1,9 @@
-const std = @import("std");
-
-const options = @import("options");
-
-const int = @import("../../../int.zig");
-const linalg = @import("../../../linalg.zig");
-const matrix = @import("../../../matrix.zig");
 const meta = @import("../../../meta.zig");
+
 const numeric = @import("../../../numeric.zig");
-const thread = @import("../../../thread.zig");
+const matrix = @import("../../../matrix.zig");
+
+const linalg = @import("../../../linalg.zig");
 
 pub fn gemmtr(
     layout: matrix.Layout,
@@ -50,7 +46,7 @@ pub fn gemmtr(
         const nrowa: usize = if (notransa) n else k;
         const nrowb: usize = if (notransb) k else n;
 
-        if (lda < int.max(1, nrowa) or ldb < int.max(1, nrowb) or ldc < int.max(1, n))
+        if (lda < numeric.max(1, nrowa) or ldb < numeric.max(1, nrowb) or ldc < numeric.max(1, n))
             return linalg.blas.Error.InvalidArgument;
 
         // Quick return if possible.
@@ -92,7 +88,7 @@ pub fn gemmtr(
         const nrowa: usize = if (notransa) k else n;
         const nrowb: usize = if (notransb) n else k;
 
-        if (lda < int.max(1, nrowa) or ldb < int.max(1, nrowb) or ldc < int.max(1, n))
+        if (lda < numeric.max(1, nrowa) or ldb < numeric.max(1, nrowb) or ldc < numeric.max(1, n))
             return linalg.blas.Error.InvalidArgument;
 
         // Quick return if possible.

@@ -49,16 +49,21 @@ pub const neg = @import("numeric/ops.zig").neg;
 pub const negInto = @import("numeric/ops.zig").negInto;
 pub const Re = @import("numeric/ops.zig").Re;
 pub const re = @import("numeric/ops.zig").re;
+pub const reInto = @import("numeric/ops.zig").reInto;
 pub const Im = @import("numeric/ops.zig").Im;
 pub const im = @import("numeric/ops.zig").im;
+pub const imInto = @import("numeric/ops.zig").imInto;
 pub const Conj = @import("numeric/ops.zig").Conj;
 pub const conj = @import("numeric/ops.zig").conj;
 pub const conjInto = @import("numeric/ops.zig").conjInto;
 pub const Sign = @import("numeric/ops.zig").Sign;
 pub const sign = @import("numeric/ops.zig").sign;
+pub const signInto = @import("numeric/ops.zig").signInto;
+pub const Copysign = @import("numeric/ops.zig").Copysign;
+pub const copysign = @import("numeric/ops.zig").copysign;
+pub const copysignInto = @import("numeric/ops.zig").copysignInto;
 pub const Arg = @import("numeric/ops.zig").Arg;
-pub const arg = @import("numeric/ops.zig").arg; // hypot(x.re, x.im)
-// pub const copysign = num@import("numeric/ops.zig").copysign;
+pub const arg = @import("numeric/ops.zig").arg;
 
 // Rounding functions
 pub const Floor = @import("numeric/ops.zig").Floor;
@@ -113,9 +118,6 @@ pub const expInto = @import("numeric/ops.zig").expInto;
 pub const Ln = @import("numeric/ops.zig").Ln;
 pub const ln = @import("numeric/ops.zig").ln;
 pub const lnInto = @import("numeric/ops.zig").lnInto;
-// pub const Log = num@import("numeric/ops.zig").Log;
-// pub const log = num@import("numeric/ops.zig").log;
-// pub const logInto = num@import("numeric/ops.zig").logInto;
 
 // Power functions
 pub const Pow = @import("numeric/ops.zig").Pow;
@@ -184,6 +186,9 @@ pub const erfInto = @import("numeric/ops.zig").erfInto;
 pub const Erfc = @import("numeric/ops.zig").Erfc;
 pub const erfc = @import("numeric/ops.zig").erfc;
 pub const erfcInto = @import("numeric/ops.zig").erfcInto;
+pub const Erfinv = @import("numeric/ops.zig").Erfinv;
+pub const erfinv = @import("numeric/ops.zig").erfinv;
+pub const erfinvInto = @import("numeric/ops.zig").erfinvInto;
 pub const Gamma = @import("numeric/ops.zig").Gamma;
 pub const gamma = @import("numeric/ops.zig").gamma;
 pub const gammaInto = @import("numeric/ops.zig").gammaInto;

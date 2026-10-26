@@ -1,4 +1,5 @@
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
 pub fn Sin(X: type) type {
@@ -51,7 +52,7 @@ pub fn sin(x: anytype) numeric.Sin(@TypeOf(x)) {
     switch (comptime meta.numericType(X)) {
         .bool => unreachable,
         .int => unreachable,
-        .float => return @import("../float/sin.zig").sin(x),
+        .float => return @sin(x),
         .dyadic => @compileError("zsl.numeric.sin: not implemented for " ++ @typeName(X) ++ " yet."),
         .complex => return @import("sin/complex.zig").sin(x),
         .custom => {

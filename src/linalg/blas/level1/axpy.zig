@@ -1,10 +1,9 @@
-const std = @import("std");
-
-const int = @import("../../../int.zig");
-const linalg = @import("../../../linalg.zig");
 const meta = @import("../../../meta.zig");
-const numeric = @import("../../../numeric.zig");
 const thread = @import("../../../thread.zig");
+
+const numeric = @import("../../../numeric.zig");
+
+const linalg = @import("../../../linalg.zig");
 
 /// Computes a vector-scalar product and adds the result to a vector:
 ///
@@ -166,11 +165,11 @@ fn k_axpy(n: usize, alpha: anytype, x: anytype, incx: isize, y: anytype, incy: i
     const X: type = meta.Child(@TypeOf(x));
     const Y: type = meta.Child(@TypeOf(y));
 
-    const unroll = 2 * (std.simd.suggestVectorLength(numeric.Fma(Al, X, Y)) orelse 2);
+    const unroll = 2 * (meta.suggestVectorLength(numeric.Fma(Al, X, Y)) orelse 2);
 
     if (incx == 1 and incy == 1) {
         var i: usize = 0;
-        while (i < (n / unroll) * unroll) : (i += unroll) {
+        while (i + unroll <= n) : (i += unroll) {
             inline for (0..unroll) |u| {
                 // y[i + u] += alpha * x[i + u]
                 numeric.fmaInto(
@@ -195,7 +194,7 @@ fn k_axpy(n: usize, alpha: anytype, x: anytype, incx: isize, y: anytype, incy: i
         var ix: isize = if (incx < 0) (-numeric.cast(isize, n) + 1) * incx else 0;
         var iy: isize = if (incy < 0) (-numeric.cast(isize, n) + 1) * incy else 0;
         var i: usize = 0;
-        while (i < (n / unroll) * unroll) : (i += unroll) {
+        while (i + unroll <= n) : (i += unroll) {
             inline for (0..unroll) |u| {
                 // y[iy + u * incy] += alpha * x[ix + u * incx]
                 numeric.fmaInto(

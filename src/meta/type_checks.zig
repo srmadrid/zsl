@@ -1,7 +1,5 @@
 //! Namespace for type checking functions.
 
-const std = @import("std");
-
 const meta = @import("../meta.zig");
 
 /// Checks if the input type is a supported type (numeric, vector, matrix,
@@ -13,11 +11,11 @@ const meta = @import("../meta.zig");
 /// ## Returns
 /// `bool`: `true` if the type is a supported type, `false` otherwise.
 pub fn isSupportedType(comptime T: type) bool {
-    return isNumeric(T) or
-        isVector(T) or
-        isMatrix(T) or
-        isArray(T) or
-        isPoly(T);
+    return meta.isNumeric(T) or
+        meta.isVector(T) or
+        meta.isMatrix(T) or
+        meta.isArray(T) or
+        meta.isPoly(T);
 }
 
 /// Checks if the input type is a one-item pointer.
@@ -69,7 +67,7 @@ pub fn isManyItemPointer(comptime T: type) bool {
 /// otherwise.
 pub fn isConstPointer(comptime T: type) bool {
     return switch (comptime @typeInfo(T)) {
-        .pointer => |info| if (info.is_const)
+        .pointer => |info| if (info.attrs.@"const")
             true
         else
             false,
@@ -135,7 +133,7 @@ pub fn isNumeric(comptime T: type) bool {
 /// ## Returns
 /// `bool`: `true` if the type is a custom numeric type, `false` otherwise.
 pub fn isCustomNumeric(comptime T: type) bool {
-    return isNumeric(T) and meta.numericType(T) == .custom;
+    return meta.isNumeric(T) and meta.numericType(T) == .custom;
 }
 
 /// Checks if the input type is an instance of a vector.

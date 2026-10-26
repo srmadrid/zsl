@@ -1,7 +1,8 @@
-const int = @import("../../int.zig");
-const linalg = @import("../../linalg.zig");
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
+
+const linalg = @import("../../linalg.zig");
 
 pub fn norm(x: anytype, comptime order: linalg.NormOrder(meta.Numeric(@TypeOf(x)))) linalg.Norm(@TypeOf(x), order) {
     const X = @TypeOf(x);
@@ -11,7 +12,7 @@ pub fn norm(x: anytype, comptime order: linalg.NormOrder(meta.Numeric(@TypeOf(x)
         .l1, .l2, .inf, .p => {
             var max_val = numeric.cast(R, 0);
 
-            for (0..int.min(x.rows, x.cols)) |i| {
+            for (0..numeric.min(x.rows, x.cols)) |i| {
                 numeric.maxInto(
                     &max_val,
                     max_val,
@@ -24,7 +25,7 @@ pub fn norm(x: anytype, comptime order: linalg.NormOrder(meta.Numeric(@TypeOf(x)
         .frobenius => {
             var sum = numeric.cast(meta.Accumulator(R), 0);
 
-            for (0..int.min(x.rows, x.cols)) |i| {
+            for (0..numeric.min(x.rows, x.cols)) |i| {
                 // sum += abs(x[i])²
                 numeric.addInto(
                     &sum,

@@ -1,10 +1,9 @@
-const std = @import("std");
-
-const int = @import("../../../int.zig");
-const linalg = @import("../../../linalg.zig");
 const meta = @import("../../../meta.zig");
-const numeric = @import("../../../numeric.zig");
 const thread = @import("../../../thread.zig");
+
+const numeric = @import("../../../numeric.zig");
+
+const linalg = @import("../../../linalg.zig");
 
 /// Finds the (0-based) index of the element with the smallest magnitude:
 ///
@@ -134,7 +133,7 @@ pub fn iaminParallel(n: usize, x: anytype, incx: isize, pool: *thread.Pool) !usi
     );
 
     var min: ?IaminResult(numeric.Abs1(meta.Child(X))) = null;
-    for (0..int.min(pool.idCount(), thread.max_workers)) |i| {
+    for (0..numeric.min(pool.idCount(), thread.max_workers)) |i| {
         if (mins[i]) |min_i| {
             if (min != null) {
                 if (numeric.lt(min_i.value, min.?.value) or

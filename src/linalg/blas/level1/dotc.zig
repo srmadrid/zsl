@@ -1,10 +1,9 @@
-const std = @import("std");
-
-const int = @import("../../../int.zig");
-const linalg = @import("../../../linalg.zig");
 const meta = @import("../../../meta.zig");
-const numeric = @import("../../../numeric.zig");
 const thread = @import("../../../thread.zig");
+
+const numeric = @import("../../../numeric.zig");
+
+const linalg = @import("../../../linalg.zig");
 
 pub fn Dotc(X: type, Y: type) type {
     comptime if (!meta.isManyItemPointer(X) or !meta.isNumeric(meta.Child(X)) or
@@ -151,7 +150,7 @@ pub fn dotcParallel(
     );
 
     var sum = numeric.cast(meta.Accumulator(linalg.blas.Dot(X, Y)), 0);
-    for (0..int.min(pool.idCount(), thread.max_workers)) |i| {
+    for (0..numeric.min(pool.idCount(), thread.max_workers)) |i| {
         numeric.addInto(&sum, sum, sums[i]);
     }
 
@@ -162,13 +161,13 @@ fn k_dotc(n: usize, x: anytype, incx: isize, y: anytype, incy: isize) meta.Accum
     const X: type = @TypeOf(x);
     const Y: type = @TypeOf(y);
 
-    const unroll = 2 * (std.simd.suggestVectorLength(meta.Accumulator(linalg.blas.Dotc(X, Y))) orelse 2);
+    const unroll = 2 * (meta.suggestVectorLength(meta.Accumulator(linalg.blas.Dotc(X, Y))) orelse 2);
 
     var sums: [unroll]meta.Accumulator(linalg.blas.Dotc(X, Y)) = @splat(numeric.cast(meta.Accumulator(linalg.blas.Dotc(X, Y)), 0));
 
     if (incx == 1 and incy == 1) {
         var i: usize = 0;
-        while (i < (n / unroll) * unroll) : (i += unroll) {
+        while (i + unroll <= n) : (i += unroll) {
             inline for (0..unroll) |u| {
                 // sums[u] += conj(x[i + u]) * y[i + u]
                 numeric.fmaInto(
@@ -193,7 +192,7 @@ fn k_dotc(n: usize, x: anytype, incx: isize, y: anytype, incy: isize) meta.Accum
         var ix: isize = if (incx < 0) (-numeric.cast(isize, n) + 1) * incx else 0;
         var iy: isize = if (incy < 0) (-numeric.cast(isize, n) + 1) * incy else 0;
         var i: usize = 0;
-        while (i < (n / unroll) * unroll) : (i += unroll) {
+        while (i + unroll <= n) : (i += unroll) {
             inline for (0..unroll) |u| {
                 // sums[u] += conj(x[ix + u * incx]) * y[iy + u * incy]
                 numeric.fmaInto(

@@ -47,19 +47,19 @@ pub const NumericType = enum {
     custom,
 
     pub fn lt(self: NumericType, other: NumericType) bool {
-        return @intFromEnum(self) < @intFromEnum(other);
+        return @backingInt(self) < @backingInt(other);
     }
 
     pub fn le(self: NumericType, other: NumericType) bool {
-        return @intFromEnum(self) <= @intFromEnum(other);
+        return @backingInt(self) <= @backingInt(other);
     }
 
     pub fn gt(self: NumericType, other: NumericType) bool {
-        return @intFromEnum(self) > @intFromEnum(other);
+        return @backingInt(self) > @backingInt(other);
     }
 
     pub fn ge(self: NumericType, other: NumericType) bool {
-        return @intFromEnum(self) >= @intFromEnum(other);
+        return @backingInt(self) >= @backingInt(other);
     }
 };
 
@@ -412,63 +412,84 @@ pub fn domain(comptime T: type) Domain {
     @compileError("zsl.meta.domain: " ++ @typeName(T) ++ " does not belong to any supported domain");
 }
 
-const type_checks = @import("meta/type_checks.zig");
-pub const isSupportedType = type_checks.isSupportedType;
-pub const isPointer = type_checks.isPointer;
-pub const isManyItemPointer = type_checks.isManyItemPointer;
-pub const isConstPointer = type_checks.isConstPointer;
-pub const isSlice = type_checks.isSlice;
-pub const isSimdVector = type_checks.isSimdVector;
-pub const isNumeric = type_checks.isNumeric;
-pub const isCustomNumeric = type_checks.isCustomNumeric;
-pub const isVector = type_checks.isVector;
-pub const isStaticVector = type_checks.isStaticVector;
-pub const isDenseVector = type_checks.isDenseVector;
-pub const isSparseVector = type_checks.isSparseVector;
-pub const isMatrix = type_checks.isMatrix;
-pub const isSquareMatrix = type_checks.isSquareMatrix;
-pub const isGeneralStaticMatrix = type_checks.isGeneralStaticMatrix;
-pub const isSymmetricStaticMatrix = type_checks.isSymmetricStaticMatrix;
-pub const isHermitianStaticMatrix = type_checks.isHermitianStaticMatrix;
-pub const isTriangularStaticMatrix = type_checks.isTriangularStaticMatrix;
-pub const isDiagonalStaticMatrix = type_checks.isDiagonalStaticMatrix;
-pub const isPermutationStaticMatrix = type_checks.isPermutationStaticMatrix;
-pub const isGeneralDenseMatrix = type_checks.isGeneralDenseMatrix;
-pub const isSymmetricDenseMatrix = type_checks.isSymmetricDenseMatrix;
-pub const isHermitianDenseMatrix = type_checks.isHermitianDenseMatrix;
-pub const isTriangularDenseMatrix = type_checks.isTriangularDenseMatrix;
-pub const isGeneralSparseMatrix = type_checks.isGeneralSparseMatrix;
-pub const isSymmetricSparseMatrix = type_checks.isSymmetricSparseMatrix;
-pub const isHermitianSparseMatrix = type_checks.isHermitianSparseMatrix;
-pub const isTriangularSparseMatrix = type_checks.isTriangularSparseMatrix;
-pub const isDiagonalSparseMatrix = type_checks.isDiagonalSparseMatrix;
-pub const isPermutationSparseMatrix = type_checks.isPermutationSparseMatrix;
-pub const isBuilderSparseMatrix = type_checks.isBuilderSparseMatrix;
-pub const isGeneralMatrix = type_checks.isGeneralMatrix;
-pub const isSymmetricMatrix = type_checks.isSymmetricMatrix;
-pub const isHermitianMatrix = type_checks.isHermitianMatrix;
-pub const isTriangularMatrix = type_checks.isTriangularMatrix;
-pub const isDiagonalMatrix = type_checks.isDiagonalMatrix;
-pub const isPermutationMatrix = type_checks.isPermutationMatrix;
-pub const isBuilderMatrix = type_checks.isBuilderMatrix;
-pub const isStaticMatrix = type_checks.isStaticMatrix;
-pub const isDenseMatrix = type_checks.isDenseMatrix;
-pub const isSparseMatrix = type_checks.isSparseMatrix;
-pub const isArray = type_checks.isArray;
-pub const isStaticArray = type_checks.isStaticArray;
-pub const isDenseArray = type_checks.isDenseArray;
-pub const isSparseArray = type_checks.isSparseArray;
-pub const isBuilderSparseArray = type_checks.isBuilderSparseArray;
-pub const isPoly = type_checks.isPoly;
-pub const isStaticPoly = type_checks.isStaticPoly;
-pub const isDensePoly = type_checks.isDensePoly;
-pub const isSparsePoly = type_checks.isSparsePoly;
-pub const isIntegral = type_checks.isIntegral;
-pub const isNonIntegral = type_checks.isNonIntegral;
-pub const isReal = type_checks.isReal;
-pub const isComplex = type_checks.isComplex;
-pub const isSigned = type_checks.isSigned;
-pub const isUnsigned = type_checks.isUnsigned;
+pub const isSupportedType = @import("meta/type_checks.zig").isSupportedType;
+pub const isPointer = @import("meta/type_checks.zig").isPointer;
+pub const isManyItemPointer = @import("meta/type_checks.zig").isManyItemPointer;
+pub const isConstPointer = @import("meta/type_checks.zig").isConstPointer;
+pub const isSlice = @import("meta/type_checks.zig").isSlice;
+pub const isSimdVector = @import("meta/type_checks.zig").isSimdVector;
+pub const isNumeric = @import("meta/type_checks.zig").isNumeric;
+pub const isCustomNumeric = @import("meta/type_checks.zig").isCustomNumeric;
+pub const isVector = @import("meta/type_checks.zig").isVector;
+pub const isStaticVector = @import("meta/type_checks.zig").isStaticVector;
+pub const isDenseVector = @import("meta/type_checks.zig").isDenseVector;
+pub const isSparseVector = @import("meta/type_checks.zig").isSparseVector;
+pub const isMatrix = @import("meta/type_checks.zig").isMatrix;
+pub const isSquareMatrix = @import("meta/type_checks.zig").isSquareMatrix;
+pub const isGeneralStaticMatrix = @import("meta/type_checks.zig").isGeneralStaticMatrix;
+pub const isSymmetricStaticMatrix = @import("meta/type_checks.zig").isSymmetricStaticMatrix;
+pub const isHermitianStaticMatrix = @import("meta/type_checks.zig").isHermitianStaticMatrix;
+pub const isTriangularStaticMatrix = @import("meta/type_checks.zig").isTriangularStaticMatrix;
+pub const isDiagonalStaticMatrix = @import("meta/type_checks.zig").isDiagonalStaticMatrix;
+pub const isPermutationStaticMatrix = @import("meta/type_checks.zig").isPermutationStaticMatrix;
+pub const isGeneralDenseMatrix = @import("meta/type_checks.zig").isGeneralDenseMatrix;
+pub const isSymmetricDenseMatrix = @import("meta/type_checks.zig").isSymmetricDenseMatrix;
+pub const isHermitianDenseMatrix = @import("meta/type_checks.zig").isHermitianDenseMatrix;
+pub const isTriangularDenseMatrix = @import("meta/type_checks.zig").isTriangularDenseMatrix;
+pub const isGeneralSparseMatrix = @import("meta/type_checks.zig").isGeneralSparseMatrix;
+pub const isSymmetricSparseMatrix = @import("meta/type_checks.zig").isSymmetricSparseMatrix;
+pub const isHermitianSparseMatrix = @import("meta/type_checks.zig").isHermitianSparseMatrix;
+pub const isTriangularSparseMatrix = @import("meta/type_checks.zig").isTriangularSparseMatrix;
+pub const isDiagonalSparseMatrix = @import("meta/type_checks.zig").isDiagonalSparseMatrix;
+pub const isPermutationSparseMatrix = @import("meta/type_checks.zig").isPermutationSparseMatrix;
+pub const isBuilderSparseMatrix = @import("meta/type_checks.zig").isBuilderSparseMatrix;
+pub const isGeneralMatrix = @import("meta/type_checks.zig").isGeneralMatrix;
+pub const isSymmetricMatrix = @import("meta/type_checks.zig").isSymmetricMatrix;
+pub const isHermitianMatrix = @import("meta/type_checks.zig").isHermitianMatrix;
+pub const isTriangularMatrix = @import("meta/type_checks.zig").isTriangularMatrix;
+pub const isDiagonalMatrix = @import("meta/type_checks.zig").isDiagonalMatrix;
+pub const isPermutationMatrix = @import("meta/type_checks.zig").isPermutationMatrix;
+pub const isBuilderMatrix = @import("meta/type_checks.zig").isBuilderMatrix;
+pub const isStaticMatrix = @import("meta/type_checks.zig").isStaticMatrix;
+pub const isDenseMatrix = @import("meta/type_checks.zig").isDenseMatrix;
+pub const isSparseMatrix = @import("meta/type_checks.zig").isSparseMatrix;
+pub const isArray = @import("meta/type_checks.zig").isArray;
+pub const isStaticArray = @import("meta/type_checks.zig").isStaticArray;
+pub const isDenseArray = @import("meta/type_checks.zig").isDenseArray;
+pub const isSparseArray = @import("meta/type_checks.zig").isSparseArray;
+pub const isBuilderSparseArray = @import("meta/type_checks.zig").isBuilderSparseArray;
+pub const isPoly = @import("meta/type_checks.zig").isPoly;
+pub const isStaticPoly = @import("meta/type_checks.zig").isStaticPoly;
+pub const isDensePoly = @import("meta/type_checks.zig").isDensePoly;
+pub const isSparsePoly = @import("meta/type_checks.zig").isSparsePoly;
+pub const isIntegral = @import("meta/type_checks.zig").isIntegral;
+pub const isNonIntegral = @import("meta/type_checks.zig").isNonIntegral;
+pub const isReal = @import("meta/type_checks.zig").isReal;
+pub const isComplex = @import("meta/type_checks.zig").isComplex;
+pub const isSigned = @import("meta/type_checks.zig").isSigned;
+pub const isUnsigned = @import("meta/type_checks.zig").isUnsigned;
+
+/// Suggests a SIMD vector length for operating on elements of type `N`, or
+/// `null` if `N` is not a type that maps to hardware vectors (dyadic and custom
+/// numerics). For complex types, the length suggested for the underlying scalar
+/// is halved. Unlike `std.simd.suggestVectorLength`, this function accepts any
+/// numeric type.
+///
+/// ## Arguments
+/// * `N` (`comptime type`): The element type.
+///
+/// ## Returns
+/// `?comptime_int`: The suggested vector length, or `null`.
+pub fn suggestVectorLength(comptime N: type) ?comptime_int {
+    return switch (comptime @typeInfo(N)) {
+        .bool, .int, .float => std.simd.suggestVectorLength(N),
+        .comptime_int, .comptime_float => null,
+        else => if (comptime isNumeric(N) and numericType(N) == .complex and isNumeric(Scalar(N)) and numericType(Scalar(N)) == .float)
+            @max(1, @divFloor(std.simd.suggestVectorLength(Scalar(N)) orelse return null, 2))
+        else
+            null,
+    };
+}
 
 /// Determines the safe accumulator type for a given numeric type to prevent
 /// overflow or catastrophic precision loss during loop summation.
@@ -700,7 +721,7 @@ pub fn ReturnTypeFromInputs(
     comptime func: anytype,
     comptime input_types: []const type,
 ) type {
-    const func_params = @typeInfo(@TypeOf(func)).@"fn".params;
+    const func_params = @typeInfo(@TypeOf(func)).@"fn".param_types;
 
     // Correct the input types:
     // - If a parameter in the function type is generic, keep the input type as is without any checks, since it can be any type
@@ -708,13 +729,13 @@ pub fn ReturnTypeFromInputs(
     // - If a parameter in the function type is optional, keep non-optional type
     comptime var corrected_input_types: [input_types.len]type = undefined;
     inline for (func_params, 0..) |func_param, i| {
-        if (func_param.is_generic) {
+        if (func_param == null) { // generic parameter
             corrected_input_types[i] = input_types[i];
             continue;
         }
 
-        const info_param = @typeInfo(func_param.type.?);
-        if (func_param.type.? == type) {
+        const info_param = @typeInfo(func_param.?);
+        if (func_param.? == type) {
             corrected_input_types[i] = type;
         } else if (info_param == .optional) {
             if (info_param.optional.child == type)
@@ -725,8 +746,8 @@ pub fn ReturnTypeFromInputs(
 
             corrected_input_types[i] = input_types[i];
         } else {
-            if (func_param.type.? != input_types[i])
-                @compileError("zsl.meta.ReturnTypeFromInputs: input type " ++ @typeName(input_types[i]) ++ " does not match the type " ++ @typeName(func_param.type.?) ++ " of the corresponding parameter in the function type");
+            if (func_param.? != input_types[i])
+                @compileError("zsl.meta.ReturnTypeFromInputs: input type " ++ @typeName(input_types[i]) ++ " does not match the type " ++ @typeName(func_param.?) ++ " of the corresponding parameter in the function type");
 
             corrected_input_types[i] = input_types[i];
         }
@@ -736,9 +757,9 @@ pub fn ReturnTypeFromInputs(
     // - If a parameter in the function type is of type `type`, pass the input type directly
     // - If a parameter in the function type is of type `std.mem.Allocator`, pass the `useless_allocator`
     // - Otherwise, pass an empty value of the corresponding input type
-    comptime var inputs: std.meta.Tuple(&corrected_input_types) = undefined;
+    comptime var inputs: @Tuple(&corrected_input_types) = undefined;
     inline for (func_params, input_types, 0..) |func_param, input_type, i| {
-        inputs[i] = if (comptime func_param.type == type)
+        inputs[i] = if (comptime func_param == type)
             input_type // The type is passed directly
         else if (comptime input_type == std.mem.Allocator)
             useless_allocator
@@ -797,9 +818,9 @@ pub fn hasMethod(
     if (comptime info_method != .@"fn")
         return false;
 
-    const spec_params = info_spec.@"fn".params;
+    const spec_params = info_spec.@"fn".param_types;
     comptime var spec_return = info_spec.@"fn".return_type.?;
-    const method_params = info_method.@"fn".params;
+    const method_params = info_method.@"fn".param_types;
     comptime var method_return = info_method.@"fn".return_type orelse
         ReturnTypeFromInputs(@field(T, method_name), input_types);
 
@@ -810,13 +831,13 @@ pub fn hasMethod(
 
             // Check parameter types
             inline for (spec_params, method_params) |spec_param, method_param| {
-                if (comptime spec_param.is_generic or method_param.is_generic)
+                if (comptime spec_param == null or method_param == null) // generic parameters
                     continue;
 
-                if (comptime spec_param.type == type)
+                if (comptime spec_param.? == type)
                     continue; // The parameter type is `type`, so it matches any type
 
-                if (comptime spec_param.type.? != method_param.type.?)
+                if (comptime spec_param.? != method_param.?)
                     return false;
             }
 
@@ -873,18 +894,11 @@ pub fn anyHasMethod(
     return null;
 }
 
-pub fn structToArrayOfTypes(comptime Struct: type) [@typeInfo(Struct).@"struct".fields.len]type {
+pub fn structToArrayOfTypes(comptime Struct: type) [@typeInfo(Struct).@"struct".field_types.len]type {
     const info = @typeInfo(Struct);
 
     if (info != .@"struct")
         @compileError("zsl.meta.structToArrayOfTypes: Struct must be a struct type");
 
-    const fields = info.@"struct".fields;
-    comptime var types: [fields.len]type = undefined;
-
-    for (fields, 0..) |field, i| {
-        types[i] = field.type;
-    }
-
-    return types;
+    return info.@"struct".field_types[0..info.@"struct".field_types.len].*;
 }

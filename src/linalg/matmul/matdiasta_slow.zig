@@ -1,7 +1,5 @@
 const meta = @import("../../meta.zig");
 
-const int = @import("../../int.zig");
-
 const numeric = @import("../../numeric.zig");
 
 pub fn matmulIntoUnchecked(o: anytype, x: anytype, y: anytype) void {
@@ -10,7 +8,7 @@ pub fn matmulIntoUnchecked(o: anytype, x: anytype, y: anytype) void {
 
     const x_cols = if (comptime meta.isStaticMatrix(X)) X.cols else x.cols;
 
-    inline for (0..(comptime int.min(O.rows, O.cols))) |i| {
+    inline for (0..(comptime numeric.min(O.rows, O.cols))) |i| {
         var sum = numeric.cast(meta.Accumulator(meta.Numeric(O)), 0);
 
         var k: usize = 0;

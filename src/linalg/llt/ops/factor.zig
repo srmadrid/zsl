@@ -1,7 +1,8 @@
 const std = @import("std");
 
-const linalg = @import("../../../linalg.zig");
 const meta = @import("../../../meta.zig");
+
+const linalg = @import("../../../linalg.zig");
 
 pub fn Factor(comptime X: type) type {
     comptime if (!(meta.isSymmetricMatrix(X) and meta.isReal(meta.Numeric(X))) and
@@ -26,7 +27,7 @@ pub fn factor(x: anytype) !linalg.llt.Factor(@TypeOf(x)) {
 
     var result = R.init;
 
-    try factorIntoUnchecked(&result, x);
+    try linalg.llt.factorIntoUnchecked(&result, x);
 
     return result;
 }
@@ -52,7 +53,7 @@ pub fn factorAlloc(allocator: std.mem.Allocator, x: anytype) !linalg.llt.Factor(
         else => @compileError("zsl.linalg.llt.factorAlloc: not implemented yet for x: " ++ @typeName(X) ++ "\n"),
     };
 
-    try factorIntoUnchecked(&result, x);
+    try linalg.llt.factorIntoUnchecked(&result, x);
 
     return result;
 }
@@ -75,15 +76,18 @@ pub fn factorInto(o: anytype, x: anytype) !void {
 
     if (comptime @hasDecl(meta.Child(O), "is_static") and meta.Child(O).is_static and meta.isStaticMatrix(X)) {
         if (comptime o_rows != x_rows or o_cols != x_cols)
-            @compileError("zsl.linalg.llt.factorInto: static llt object o and static matrix xmust have equal compile time dimensions, got\n\to: *" ++
+            @compileError("zsl.linalg.llt.factorInto: static llt object o and static matrix x must have equal compile time dimensions, got\n\to: *" ++
                 @typeName(O) ++ "\n\tx: " ++ @typeName(X) ++ "\n");
     }
+
+    if (o_rows != x_rows or o_cols != x_cols)
+        return linalg.Error.DimensionMismatch;
 
     if (comptime @hasDecl(meta.Child(O), "is_sparse") and meta.Child(O).is_sparse) {
         // nnz checks
     }
 
-    return factorIntoUnchecked(o, x);
+    return linalg.llt.factorIntoUnchecked(o, x);
 }
 
 pub fn factorIntoUnchecked(o: anytype, x: anytype) !void {
@@ -113,7 +117,7 @@ pub fn factorIntoUnchecked(o: anytype, x: anytype) !void {
             // .sparse => try @import("factor/lltsta_mat___spa.zig").factorIntoUnchecked(o, x),
             .numeric => unreachable,
             else => @compileError("zsl.linalg.llt.factorIntoUnchecked: not implemented yet for o: *" ++
-                @typeName(O) ++ "x: " ++ @typeName(X) ++ "\n"),
+                @typeName(O) ++ "\n\tx: " ++ @typeName(X) ++ "\n"),
         },
         .dense => switch (comptime meta.matrixStorage(X)) {
             .static => try @import("factor/lltden_mat___sta.zig").factorIntoUnchecked(o, x),
@@ -121,14 +125,14 @@ pub fn factorIntoUnchecked(o: anytype, x: anytype) !void {
             // .sparse => try @import("factor/lltden_mat___spa.zig").factorIntoUnchecked(o, x),
             .numeric => unreachable,
             else => @compileError("zsl.linalg.llt.factorIntoUnchecked: not implemented yet for o: *" ++
-                @typeName(O) ++ "x: " ++ @typeName(X) ++ "\n"),
+                @typeName(O) ++ "\n\tx: " ++ @typeName(X) ++ "\n"),
         },
         .sparse => switch (comptime meta.matrixStorage(X)) {
             // .sparse => try @import("factor/lltspa_mat___spa.zig").factorIntoUnchecked(o, x),
             .sparse => @compileError("zsl.linalg.llt.factorIntoUnchecked: not implemented yet for o: *" ++
-                @typeName(O) ++ "x: " ++ @typeName(X) ++ "\n"),
+                @typeName(O) ++ "\n\tx: " ++ @typeName(X) ++ "\n"),
             else => @compileError("zsl.linalg.llt.factorIntoUnchecked: o cannot point to a sparse llt object if the result is static or dense, got\n\to: *" ++
-                @typeName(O) ++ "x: " ++ @typeName(X) ++ "\n"),
+                @typeName(O) ++ "\n\tx: " ++ @typeName(X) ++ "\n"),
         },
         .numeric => unreachable,
     }

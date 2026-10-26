@@ -1,4 +1,7 @@
+const std = @import("std");
+
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
 pub fn Sinh(X: type) type {
@@ -51,7 +54,7 @@ pub fn sinh(x: anytype) numeric.Sinh(@TypeOf(x)) {
     switch (comptime meta.numericType(X)) {
         .bool => unreachable,
         .int => unreachable,
-        .float => return @import("../float/sinh.zig").sinh(x),
+        .float => return std.math.sinh(x),
         .dyadic => @compileError("zsl.numeric.sinh: not implemented for " ++ @typeName(X) ++ " yet."),
         .complex => return @import("sinh/complex.zig").sinh(x),
         .custom => {

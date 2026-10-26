@@ -1,6 +1,7 @@
 const options = @import("options");
 
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
 pub fn Add(X: type, Y: type) type {
@@ -118,7 +119,7 @@ pub fn add(x: anytype, y: anytype) numeric.Add(@TypeOf(x), @TypeOf(y)) {
             .dyadic => return @import("add/dyadic.zig").add(numeric.cast(R, x), numeric.cast(R, y)),
             .complex => return .{
                 .re = numeric.cast(numeric.Re(R), numeric.add(numeric.re(x), numeric.re(y))),
-                .im = numeric.cast(numeric.Im(R), numeric.add(numeric.im(x), numeric.im(y))),
+                .im = numeric.cast(numeric.Im(R), numeric.im(y)),
             },
             .custom => unreachable,
         },
@@ -132,7 +133,7 @@ pub fn add(x: anytype, y: anytype) numeric.Add(@TypeOf(x), @TypeOf(y)) {
             .dyadic => return @import("add/dyadic.zig").add(numeric.cast(R, x), numeric.cast(R, y)),
             .complex => return .{
                 .re = numeric.cast(numeric.Re(R), numeric.add(numeric.re(x), numeric.re(y))),
-                .im = numeric.cast(numeric.Im(R), numeric.add(numeric.im(x), numeric.im(y))),
+                .im = numeric.cast(numeric.Im(R), numeric.im(y)),
             },
             .custom => unreachable,
         },
@@ -141,7 +142,7 @@ pub fn add(x: anytype, y: anytype) numeric.Add(@TypeOf(x), @TypeOf(y)) {
             .dyadic => return @import("add/dyadic.zig").add(numeric.cast(R, x), numeric.cast(R, y)),
             .complex => return .{
                 .re = numeric.cast(numeric.Re(R), numeric.add(numeric.re(x), numeric.re(y))),
-                .im = numeric.cast(numeric.Im(R), numeric.add(numeric.im(x), numeric.im(y))),
+                .im = numeric.cast(numeric.Im(R), numeric.im(y)),
             },
             .custom => unreachable,
         },
@@ -149,7 +150,7 @@ pub fn add(x: anytype, y: anytype) numeric.Add(@TypeOf(x), @TypeOf(y)) {
             .bool, .int, .float, .dyadic => return @import("add/dyadic.zig").add(numeric.cast(R, x), numeric.cast(R, y)),
             .complex => return .{
                 .re = numeric.cast(numeric.Re(R), numeric.add(numeric.re(x), numeric.re(y))),
-                .im = numeric.cast(numeric.Im(R), numeric.add(numeric.im(x), numeric.im(y))),
+                .im = numeric.cast(numeric.Im(R), numeric.im(y)),
             },
             .custom => unreachable,
         },

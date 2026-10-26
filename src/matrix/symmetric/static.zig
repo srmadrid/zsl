@@ -3,10 +3,9 @@ const std = @import("std");
 const meta = @import("../../meta.zig");
 
 const numeric = @import("../../numeric.zig");
-
 const matrix = @import("../../matrix.zig");
 
-const matutils = @import("../utils.zig");
+const utils = @import("../utils.zig");
 
 /// Static symmetric matrix type, represented as a contiguous array of
 /// `size × size` elements of type `N`, stored in either column-major or
@@ -462,7 +461,7 @@ pub fn Static(size_: comptime_int, N: type, uplo: matrix.Uplo, layout: matrix.La
                 pub fn format(self: matrix.symmetric.Static(size, N, uplo, layout).Formatter(num_fmt), writer: *std.Io.Writer) !void {
                     try writer.print("zsl.matrix.symmetric.Static({d}, {s}, .{s}, .{s}) ({d} × {d}):\n\n", .{ size, @typeName(N), @tagName(uplo), @tagName(layout), rows, cols });
 
-                    return matutils.format(self, num_fmt, rows, cols, writer);
+                    return utils.format(self, num_fmt, rows, cols, writer);
                 }
             };
         }

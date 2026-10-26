@@ -1,142 +1,153 @@
-const std = @import("std");
+const meta = @import("../../../meta.zig");
 
-const types = @import("../../types.zig");
-const ops = @import("../../ops.zig");
-const constants = @import("../../constants.zig");
-const int = @import("../../int.zig");
-const float = @import("../../float.zig");
+const numeric = @import("../../../numeric.zig");
+const matrix = @import("../../../matrix.zig");
 
-const linalg = @import("../../linalg.zig");
-const blas = @import("../blas.zig");
-const lapack = @import("../lapack.zig");
-const Order = types.Order;
-const Direction = lapack.Direction;
-const Storage = lapack.Storage;
+const linalg = @import("../../../linalg.zig");
 
 const utils = @import("../utils.zig");
 
+/// Generates an `m × n` matrix `Q` with orthonormal columns, which is defined
+/// as the first `n` columns of a product of `k` elementary reflectors of order
+/// `m`:
+///
+/// ```zig
+/// Q = H₁ H₂ ⋯ Hₖ,
+/// ```
+///
+/// as returned by `linalg.lapack.geqrf`. This is the blocked algorithm, which
+/// falls back to `linalg.lapack.ung2r` for small problems or when `lwork` is
+/// too small for blocking. For real numerics it computes the same as LAPACK's
+/// `orgqr`, and for complex numerics the same as `ungqr`.
+///
+/// ## Signature
+/// ```zig
+/// linalg.lapack.ungqr(layout: matrix.Layout, m: usize, n: usize, k: usize, a: [*]A, lda: usize, tau: [*]const Ta, work: [*]W, lwork: usize) !void
+/// ```
+///
+/// ## Arguments
+/// * `layout` (`matrix.Layout`): Specifies whether two-dimensional array
+///   storage is col-major or row-major.
+/// * `m` (`usize`): Specifies the number of rows of `Q`.
+/// * `n` (`usize`): Specifies the number of columns of `Q`. Must satisfy
+///   `n ≤ m`.
+/// * `k` (`usize`): Specifies the number of elementary reflectors whose
+///   product defines `Q`. Must satisfy `k ≤ n`.
+/// * `a` (`anytype`): Mutable many-item pointer, size at least `lda * n` when
+///   `layout` is `col_major`, or `lda * m` when `layout` is `row_major`. On
+///   entry, the `i`-th column must contain the vector which defines the
+///   elementary reflector `Hᵢ`, as returned by `linalg.lapack.geqrf`. On exit,
+///   contains `Q`.
+/// * `lda` (`usize`): Specifies the leading dimension of `a`. Must be greater
+///   than or equal to `max(1, m)` when `layout` is `col_major`, or `max(1, n)`
+///   when `layout` is `row_major`.
+/// * `tau` (`anytype`): Many-item pointer, size at least `k`, containing the
+///   scalar factors of the elementary reflectors.
+/// * `work` (`anytype`): Mutable many-item pointer, size at least `lwork`.
+/// * `lwork` (`usize`): Size of `work`. Must be at least `max(1, n)`; for best
+///   performance it should be at least `n * linalg.lapack.block_size`.
+///
+/// ## Returns
+/// `void`
+///
+/// ## Errors
+/// * `linalg.lapack.Error.InvalidArgument`: If `n > m`, `k > n`, `lda` is too
+///   small or `lwork < max(1, n)`.
 pub fn ungqr(
-    order: Order,
-    m: i32,
-    n: i32,
-    k: i32,
+    layout: matrix.Layout,
+    m: usize,
+    n: usize,
+    k: usize,
     a: anytype,
-    lda: i32,
+    lda: usize,
     tau: anytype,
     work: anytype,
-    lwork: i32,
-    ctx: anytype,
+    lwork: usize,
 ) !void {
-    if (m < 0 or n < 0 or n > m or k < 0 or k > n or lda < int.max(1, if (order == .col_major) m else n) or
-        (lwork < int.max(1, n) and lwork != -1))
-        return lapack.Error.InvalidArgument;
+    const A: type = @TypeOf(a);
+    const Ta: type = @TypeOf(tau);
 
-    var nb = lapack.ilaenv(1, "ZUNGQR", " ", m, n, k, -1);
-    if (lwork == -1) {
-        const lwkopt: i32 = int.max(1, n) * nb;
+    comptime if (!meta.isManyItemPointer(A) or meta.isConstPointer(A) or !meta.isNumeric(meta.Child(A)) or
+        !meta.isManyItemPointer(Ta) or !meta.isNumeric(meta.Child(Ta)))
+        @compileError("zsl.linalg.lapack.ungqr: a must be a mutable many-item pointer to numerics, and tau must be a many-item pointer to numerics, got \n\ta: " ++ @typeName(A) ++ "\n\ttau: " ++ @typeName(Ta) ++ "\n");
 
-        try ops.set(
-            &work[0],
-            lwkopt,
-            ctx,
-        );
+    if (n > m or k > n or lda < numeric.max(1, if (layout == .col_major) m else n) or lwork < numeric.max(1, n))
+        return linalg.lapack.Error.InvalidArgument;
 
+    if (n == 0)
         return;
-    }
 
-    if (n == 0) {
-        try ops.set(
-            &work[0],
-            1,
-            ctx,
-        );
-
-        return;
-    }
-
-    var nbmin: i32 = 2;
-    var nx: i32 = 0;
-    var iws: i32 = n;
-    var ldwork: i32 = 0;
-    if (nb > 1 and nb < k) {
-        // Determine when to cross over from blocked to unblocked code.
-        nx = int.max(0, lapack.ilaenv(3, "ZUNGQR", " ", m, n, k, -1));
-        if (nx < k) {
-            // Determine if workspace is large enough for blocked code.
-            ldwork = if (order == .col_major) n else nb;
-            iws = ldwork * nb;
-            if (lwork < iws) {
-                // Not enough workspace to use optimal nb:  reduce nb and
-                // determine the minimum value of nb.
-                nb = int.div(lwork, ldwork);
-                nbmin = int.max(2, lapack.ilaenv(2, "ZUNGQR", " ", m, n, k, -1));
-            }
+    var nb: usize = linalg.lapack.block_size;
+    var ldwork: usize = 0;
+    if (nb > 1 and nb < k and linalg.lapack.crossover < k) {
+        // Reduce the block size if the workspace is too small. In row-major
+        // layout the workspace is stored as an `n × nb` matrix with leading
+        // dimension `nb`.
+        ldwork = if (layout == .col_major) n else nb;
+        if (lwork < n * nb) {
+            nb = lwork / n;
+            ldwork = if (layout == .col_major) n else nb;
         }
     }
 
-    var ki: i32 = 0;
-    var kk: i32 = 0;
-    if (nb >= nbmin and nb < k and nx < k) {
-        // Use blocked code after the last block.
-        // The first kk columns are handled by the block method.
-        ki = int.div(k - nx - 1, nb) * nb;
-        kk = int.min(k, ki + nb);
+    var ki: usize = 0;
+    var kk: usize = 0;
+    const blocked = nb >= 2 and nb < k and linalg.lapack.crossover < k;
+    if (blocked) {
+        // The first `kk` columns are handled by the blocked method, and the
+        // last block by the unblocked one.
+        ki = ((k - linalg.lapack.crossover - 1) / nb) * nb;
+        kk = numeric.min(k, ki + nb);
 
-        // Set A(1:kk,kk+1:n) to zero.
-        var j: i32 = kk;
-        while (j < n) : (j += 1) {
-            var i: i32 = 0;
-            while (i < kk) : (i += 1) {
-                try ops.set(
-                    &a[utils.index(order, i, j, lda)],
-                    0,
-                    ctx,
-                );
+        // Set `A[0..kk, kk..n]` to zero.
+        for (kk..n) |j| {
+            for (0..kk) |i| {
+                numeric.set(&a[utils.index(layout, i, j, lda)], 0);
             }
         }
     }
 
     // Use unblocked code for the last or only block.
     if (kk < n) {
-        try lapack.ung2r(
-            order,
+        linalg.lapack.ung2r(
+            layout,
             m - kk,
             n - kk,
             k - kk,
-            a + utils.index(order, kk, kk, lda),
+            a + utils.index(layout, kk, kk, lda),
             lda,
-            tau + types.scast(u32, kk),
+            tau + kk,
             work,
-            ctx,
-        );
+        ) catch unreachable;
     }
 
     if (kk > 0) {
-        // Use blocked code
-        var i: i32 = ki;
-        while (i >= 0) : (i -= nb) {
-            const ib: i32 = int.min(k - i, nb);
+        // Use blocked code.
+        var i: usize = ki + nb;
+        while (i >= nb) {
+            i -= nb;
+
+            const ib: usize = numeric.min(k - i, nb);
 
             if (i + ib < n) {
                 // Form the triangular factor of the block reflector
-                // H = H(i) H(i+1) . . . H(i+ib-1)
-                try lapack.larft(
-                    order,
+                // `H = Hᵢ Hᵢ₊₁ ⋯ Hᵢ₊ᵢᵦ₋₁`.
+                linalg.lapack.larft(
+                    layout,
                     .forward,
                     .columnwise,
                     m - i,
                     ib,
-                    a + utils.index(order, i, i, lda),
+                    a + utils.index(layout, i, i, lda),
                     lda,
-                    tau + types.scast(u32, i),
+                    tau + i,
                     work,
                     ldwork,
-                    ctx,
-                );
+                ) catch unreachable;
 
-                // Apply H to A(i:m,i+ib:n) from the left
-                try lapack.larfb(
-                    order,
+                // Apply `H` to `A[i..m, i + ib..n]` from the left.
+                linalg.lapack.larfb(
+                    layout,
                     .left,
                     .no_trans,
                     .forward,
@@ -144,51 +155,35 @@ pub fn ungqr(
                     m - i,
                     n - i - ib,
                     ib,
-                    a + utils.index(order, i, i, lda),
+                    a + utils.index(layout, i, i, lda),
                     lda,
                     work,
                     ldwork,
-                    a + utils.index(order, i, i + ib, lda),
+                    a + utils.index(layout, i, i + ib, lda),
                     lda,
-                    work + utils.index(order, ib, 0, ldwork),
+                    work + utils.index(layout, ib, 0, ldwork),
                     ldwork,
-                    ctx,
-                );
+                ) catch unreachable;
             }
 
-            // Apply H to rows i:m of current block
-            try lapack.ung2r(
-                order,
+            // Apply `H` to rows `i..m` of the current block.
+            linalg.lapack.ung2r(
+                layout,
                 m - i,
                 ib,
                 ib,
-                a + utils.index(order, i, i, lda),
+                a + utils.index(layout, i, i, lda),
                 lda,
-                tau + types.scast(u32, i),
+                tau + i,
                 work,
-                ctx,
-            );
+            ) catch unreachable;
 
-            // Set rows 1:i-1 of current block to zero
-            var j: i32 = i;
-            while (j < i + ib) : (j += 1) {
-                var l: i32 = 0;
-                while (l < i) : (l += 1) {
-                    try ops.set(
-                        &a[utils.index(order, l, j, lda)],
-                        0,
-                        ctx,
-                    );
+            // Set rows `0..i` of the current block to zero.
+            for (i..i + ib) |j| {
+                for (0..i) |l| {
+                    numeric.set(&a[utils.index(layout, l, j, lda)], 0);
                 }
             }
         }
     }
-
-    try ops.set(
-        &work[0],
-        iws,
-        ctx,
-    );
-
-    return;
 }

@@ -1,8 +1,10 @@
-const int = @import("../../../int.zig");
-const linalg = @import("../../../linalg.zig");
-const matrix = @import("../../../matrix.zig");
 const meta = @import("../../../meta.zig");
+
 const numeric = @import("../../../numeric.zig");
+const matrix = @import("../../../matrix.zig");
+
+const linalg = @import("../../../linalg.zig");
+
 const utils = @import("../utils.zig");
 
 /// Computes Cholesky factorization of a real symmetric or complex Hermitian
@@ -52,7 +54,7 @@ const utils = @import("../utils.zig");
 ///   calling (sub)program. Must be greater than or equal to `max(1, n)`.
 ///
 /// ## Returns
-/// `usize`: `int.highest(usize)` if successful, or `i` if `uᵢᵢ` is exactly
+/// `usize`: `numeric.highest(usize)` if successful, or `i` if `uᵢᵢ` is exactly
 /// zero.
 ///
 /// ## Errors
@@ -69,7 +71,7 @@ pub fn potrf(
     comptime if (!meta.isManyItemPointer(A) or meta.isConstPointer(A) or !meta.isNumeric(meta.Child(A)))
         @compileError("zsl.linalg.lapack.potrf: a must be a mutable many-item pointer to numerics, got \n\ta: " ++ @typeName(A) ++ "\n");
 
-    if (lda < int.max(1, n))
+    if (lda < numeric.max(1, n))
         return linalg.lapack.Error.InvalidArgument;
 
     return k_potrf(layout, uplo, n, a, lda);
@@ -82,7 +84,7 @@ pub fn k_potrf(
     a: anytype,
     lda: usize,
 ) !usize {
-    var info = int.highest(usize);
+    var info = numeric.highest(usize);
 
     // Quick return if possible.
     if (n == 0)
@@ -105,7 +107,7 @@ pub fn k_potrf(
             // Compute the Cholesky factorization `A = Uᵀ U` or `A = Uᴴ U`.
             var j: usize = 0;
             while (j < n) : (j += nb) {
-                const jb: usize = int.min(n - j, nb);
+                const jb: usize = numeric.min(n - j, nb);
 
                 // Update and factorize the current diagonal block and test for non-positive-definiteness.
                 linalg.blas.herk(
@@ -130,7 +132,7 @@ pub fn k_potrf(
                     lda,
                 ) catch unreachable;
 
-                if (info != int.highest(usize))
+                if (info != numeric.highest(usize))
                     return info + j;
 
                 if (j + jb < n) {
@@ -172,7 +174,7 @@ pub fn k_potrf(
             // Compute the Cholesky factorization `A = L Lᵀ` or `A = L Lᴴ`.
             var j: usize = 0;
             while (j < n) : (j += nb) {
-                const jb: usize = int.min(n - j, nb);
+                const jb: usize = numeric.min(n - j, nb);
 
                 // Update and factorize the current diagonal block and test for non-positive-definiteness.
                 linalg.blas.herk(
@@ -197,7 +199,7 @@ pub fn k_potrf(
                     lda,
                 ) catch unreachable;
 
-                if (info != int.highest(usize))
+                if (info != numeric.highest(usize))
                     return info + j;
 
                 if (j + jb < n) {

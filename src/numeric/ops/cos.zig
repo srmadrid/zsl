@@ -1,4 +1,5 @@
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
 pub fn Cos(X: type) type {
@@ -51,7 +52,7 @@ pub fn cos(x: anytype) numeric.Cos(@TypeOf(x)) {
     switch (comptime meta.numericType(X)) {
         .bool => unreachable,
         .int => unreachable,
-        .float => return @import("../float/cos.zig").cos(x),
+        .float => return @cos(x),
         .dyadic => @compileError("zsl.numeric.cos: not implemented for " ++ @typeName(X) ++ " yet."),
         .complex => return @import("cos/complex.zig").cos(x),
         .custom => {

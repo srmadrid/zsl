@@ -1,11 +1,11 @@
 const std = @import("std");
 
 const meta = @import("../meta.zig");
-const numeric = @import("../numeric.zig");
 
+const numeric = @import("../numeric.zig");
 const poly = @import("../poly.zig");
 
-const polutils = @import("utils.zig");
+const utils = @import("utils.zig");
 
 /// Static polynomial type, represented as a contiguous array of
 /// `max_degree + 1` coefficients of type `N`.
@@ -150,7 +150,7 @@ pub fn Static(max_degree_: comptime_int, N: type) type {
             while (i > 0) {
                 i -= 1;
 
-                if (!numeric.eq(self.data[i], numeric.cast(N, 0)))
+                if (!numeric.isZero(self.data[i]))
                     return i;
             }
 
@@ -166,7 +166,7 @@ pub fn Static(max_degree_: comptime_int, N: type) type {
         /// ## Returns
         /// `N`: `p(x)`.
         pub fn eval(self: poly.Static(max_degree, N), x: N) N {
-            var result: meta.Accumulator(N) = numeric.cast(self.data[max_degree]);
+            var result: meta.Accumulator(N) = numeric.cast(meta.Accumulator(N), self.data[max_degree]);
 
             var i: usize = max_degree;
             while (i > 0) {
@@ -191,7 +191,7 @@ pub fn Static(max_degree_: comptime_int, N: type) type {
         /// ## Returns
         /// `poly.Static(max_degree -| 1, N)`: `p'(x)`.
         pub fn derivative(self: poly.Static(max_degree, N)) poly.Static(numeric.max(1, max_degree -| 1), N) {
-            var result: Static(numeric.max(1, max_degree -| 1), N) = .zero;
+            var result: poly.Static(numeric.max(1, max_degree -| 1), N) = .zero;
 
             var i: usize = 1;
             while (i <= max_degree) : (i += 1) {
@@ -215,8 +215,8 @@ pub fn Static(max_degree_: comptime_int, N: type) type {
         ///
         /// ## Returns
         /// `poly.Static(max_degree + 1, N)`: `c + ∫ p dx`.
-        pub fn integral(self: poly.Static(max_degree, N), constant: N) Static(max_degree + 1, N) {
-            var result: Static(max_degree + 1, N) = .zero;
+        pub fn integral(self: poly.Static(max_degree, N), constant: N) poly.Static(max_degree + 1, N) {
+            var result: poly.Static(max_degree + 1, N) = .zero;
             result.data[0] = constant;
 
             var i: usize = 0;
@@ -248,7 +248,7 @@ pub fn Static(max_degree_: comptime_int, N: type) type {
 
                     try writer.print("zsl.poly.Static({d}, {s}) (degree {d}):\n\n", .{ max_degree, @typeName(N), deg });
 
-                    return polutils.format(self, num_fmt, deg, writer);
+                    return utils.format(self, num_fmt, deg, writer);
                 }
             };
         }

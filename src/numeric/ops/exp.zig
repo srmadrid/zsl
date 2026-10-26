@@ -1,4 +1,5 @@
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
 pub fn Exp(X: type) type {
@@ -51,7 +52,7 @@ pub fn exp(x: anytype) numeric.Exp(@TypeOf(x)) {
     switch (comptime meta.numericType(X)) {
         .bool => unreachable,
         .int => unreachable,
-        .float => return @import("../float/exp.zig").exp(x),
+        .float => return @exp(x),
         .dyadic => @compileError("zsl.numeric.exp: not implemented for " ++ @typeName(X) ++ " yet."),
         .complex => return @import("exp/complex.zig").exp(x),
         .custom => {

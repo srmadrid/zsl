@@ -7,7 +7,7 @@ const matrix = @import("../../matrix.zig");
 
 const linalg = @import("../../linalg.zig");
 
-const matops = @import("../ops.zig");
+const ops = @import("../ops.zig");
 
 pub fn Mul(comptime X: type, comptime Y: type) type {
     comptime if ((!meta.isMatrix(X) and !meta.isNumeric(X)) or (!meta.isMatrix(Y) and !meta.isNumeric(Y)) or
@@ -18,7 +18,7 @@ pub fn Mul(comptime X: type, comptime Y: type) type {
     return if (comptime meta.isMatrix(X) and meta.isMatrix(Y))
         linalg.Matmul(X, Y)
     else
-        matops.Apply2(X, Y, numeric.mul);
+        ops.Apply2(X, Y, numeric.mul);
 }
 
 /// Performs multiplication between two matrices, or a matrix and a numeric.
@@ -51,7 +51,7 @@ pub fn mul(x: anytype, y: anytype) matrix.Mul(@TypeOf(x), @TypeOf(y)) {
     return if (comptime meta.isMatrix(@TypeOf(x)) and meta.isMatrix(@TypeOf(y)))
         linalg.matmul(x, y)
     else
-        matops.apply2(x, y, numeric.mul);
+        ops.apply2(x, y, numeric.mul);
 }
 
 /// Performs multiplication between two matrices, or a matrix and a numeric,
@@ -80,7 +80,7 @@ pub fn mulUnchecked(x: anytype, y: anytype) matrix.Mul(@TypeOf(x), @TypeOf(y)) {
     return if (comptime meta.isMatrix(@TypeOf(x)) and meta.isMatrix(@TypeOf(y)))
         linalg.matmulUnchecked(x, y)
     else
-        matops.apply2Unchecked(x, y, numeric.mul);
+        ops.apply2Unchecked(x, y, numeric.mul);
 }
 
 /// Performs multiplication between two matrices, or a matrix and a numeric,
@@ -116,7 +116,7 @@ pub fn mulAlloc(allocator: std.mem.Allocator, x: anytype, y: anytype) !matrix.Mu
     return if (comptime meta.isMatrix(@TypeOf(x)) and meta.isMatrix(@TypeOf(y)))
         linalg.matmulAlloc(allocator, x, y)
     else
-        matops.apply2Alloc(allocator, x, y, numeric.mul);
+        ops.apply2Alloc(allocator, x, y, numeric.mul);
 }
 
 /// Performs computation of the multiplication two matrices, or a matrix and a
@@ -159,7 +159,7 @@ pub fn mulInto(o: anytype, x: anytype, y: anytype) !void {
     return if (comptime meta.isMatrix(@TypeOf(x)) and meta.isMatrix(@TypeOf(y)))
         linalg.matmulInto(o, x, y)
     else
-        matops.apply2Into(o, x, y, numeric.mulInto);
+        ops.apply2Into(o, x, y, numeric.mulInto);
 }
 
 /// Performs computation of the multiplication two matrices, or a matrix and a
@@ -194,5 +194,5 @@ pub fn mulIntoUnchecked(o: anytype, x: anytype, y: anytype) !void {
     return if (comptime meta.isMatrix(@TypeOf(x)) and meta.isMatrix(@TypeOf(y)))
         linalg.matmulIntoUnchecked(o, x, y)
     else
-        matops.apply2IntoUnchecked(o, x, y, numeric.mulInto);
+        ops.apply2IntoUnchecked(o, x, y, numeric.mulInto);
 }

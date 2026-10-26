@@ -1,11 +1,11 @@
 const std = @import("std");
 
 const meta = @import("../meta.zig");
-const numeric = @import("../numeric.zig");
 
+const numeric = @import("../numeric.zig");
 const poly = @import("../poly.zig");
 
-const polyutils = @import("utils.zig");
+const utils = @import("utils.zig");
 
 /// Sparse polynomial type, represented as a contiguous array of non-zero
 /// coefficients of type `N` along with their corresponding exponents, sorted
@@ -118,26 +118,6 @@ pub fn Sparse(N: type) type {
                 self.exps = (try allocator.realloc(self.exps[0..self._elen], new_nnz)).ptr;
                 self._elen = new_nnz;
             }
-        }
-
-        fn find(self: poly.Sparse(N), exp: usize) ?usize {
-            var lo: usize = 0;
-            var hi: usize = self.nnz;
-
-            while (lo < hi) {
-                const mid = lo + (hi - lo) / 2;
-                const mid_exp = self.exps[mid];
-
-                if (mid_exp == exp)
-                    return mid;
-
-                if (mid_exp < exp)
-                    lo = mid + 1
-                else
-                    hi = mid;
-            }
-
-            return null;
         }
 
         /// Gets the coefficient of `x^exp`.
@@ -282,7 +262,7 @@ pub fn Sparse(N: type) type {
         /// * `std.mem.Allocator.Error.OutOfMemory`: If memory allocation fails.
         pub fn derivative(self: poly.Sparse(N), allocator: std.mem.Allocator) !poly.Sparse(N) {
             const skip_constant: usize = if (self.nnz > 0 and self.exps[0] == 0) 1 else 0;
-            var result: Sparse(N) = try .init(allocator, self.nnz - skip_constant);
+            var result: poly.Sparse(N) = try .init(allocator, self.nnz - skip_constant);
 
             for (skip_constant..self.nnz, 0..) |i, j| {
                 numeric.mulInto(
@@ -315,7 +295,7 @@ pub fn Sparse(N: type) type {
         /// * `std.mem.Allocator.Error.OutOfMemory`: If memory allocation fails.
         pub fn integral(self: poly.Sparse(N), allocator: std.mem.Allocator, constant: N) !poly.Sparse(N) {
             const has_constant: usize = if (numeric.eq(constant, numeric.cast(N))) 0 else 1;
-            var result: Sparse(N) = try .init(allocator, self.nnz + has_constant);
+            var result: poly.Sparse(N) = try .init(allocator, self.nnz + has_constant);
 
             if (has_constant == 1) {
                 result.data[0] = constant;
@@ -350,8 +330,7 @@ pub fn Sparse(N: type) type {
                 poly: *const poly.Sparse(N),
 
                 pub fn format(self: Sparse(N).Formatter(num_fmt), writer: *std.Io.Writer) !void {
-                    const gap_size: usize = 2;
-                    const gap_str = " " ** gap_size ++ "+" ++ " " ** gap_size;
+                    const gap_str = "  +  ";
 
                     try writer.print("zsl.poly.Sparse({s}) (degree {d}):\n\n", .{ @typeName(N), self.poly.degree() });
 
@@ -377,7 +356,7 @@ pub fn Sparse(N: type) type {
                             try writer.writeAll(" x");
                         } else if (exp > 1) {
                             try writer.writeAll(" x");
-                            try polyutils.writeSuperscript(writer, exp);
+                            try utils.writeSuperscript(writer, exp);
                         }
 
                         printed_any_terms = true;

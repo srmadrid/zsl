@@ -1,10 +1,9 @@
-const std = @import("std");
-
-const int = @import("../../../int.zig");
-const linalg = @import("../../../linalg.zig");
 const meta = @import("../../../meta.zig");
-const numeric = @import("../../../numeric.zig");
 const thread = @import("../../../thread.zig");
+
+const numeric = @import("../../../numeric.zig");
+
+const linalg = @import("../../../linalg.zig");
 
 /// Computes the product of a vector by a numeric:
 ///
@@ -136,12 +135,12 @@ fn k_scal(n: usize, alpha: anytype, x: anytype, incx: isize) void {
     const Al: type = @TypeOf(alpha);
     const X: type = meta.Child(@TypeOf(x));
 
-    const unroll = 2 * (std.simd.suggestVectorLength(numeric.Mul(Al, X)) orelse 2);
+    const unroll = 2 * (meta.suggestVectorLength(numeric.Mul(Al, X)) orelse 2);
 
     if (incx == 1) {
         if (numeric.eq(alpha, 0)) {
             var i: usize = 0;
-            while (i < (n / unroll) * unroll) : (i += unroll) {
+            while (i + unroll <= n) : (i += unroll) {
                 inline for (0..unroll) |u| {
                     // x[i + u] = 0
                     x[i + u] = numeric.cast(X, 0);
@@ -154,7 +153,7 @@ fn k_scal(n: usize, alpha: anytype, x: anytype, incx: isize) void {
             }
         } else {
             var i: usize = 0;
-            while (i < (n / unroll) * unroll) : (i += unroll) {
+            while (i + unroll <= n) : (i += unroll) {
                 inline for (0..unroll) |u| {
                     // x[i + u] *= alpha
                     numeric.mulInto(
@@ -178,7 +177,7 @@ fn k_scal(n: usize, alpha: anytype, x: anytype, incx: isize) void {
         var ix: isize = if (incx < 0) (-numeric.cast(isize, n) + 1) * incx else 0;
         if (numeric.eq(alpha, 0)) {
             var i: usize = 0;
-            while (i < (n / unroll) * unroll) : (i += unroll) {
+            while (i + unroll <= n) : (i += unroll) {
                 inline for (0..unroll) |u| {
                     // x[ix + u * incx] = 0
                     x[numeric.cast(usize, ix + numeric.cast(isize, u) * incx)] = numeric.cast(X, 0);
@@ -195,7 +194,7 @@ fn k_scal(n: usize, alpha: anytype, x: anytype, incx: isize) void {
             }
         } else {
             var i: usize = 0;
-            while (i < (n / unroll) * unroll) : (i += unroll) {
+            while (i + unroll <= n) : (i += unroll) {
                 inline for (0..unroll) |u| {
                     // x[ix + u * incx] *= alpha
                     numeric.mulInto(

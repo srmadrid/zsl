@@ -1,4 +1,5 @@
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
 pub fn Tan(X: type) type {
@@ -51,7 +52,7 @@ pub fn tan(x: anytype) numeric.Tan(@TypeOf(x)) {
     switch (comptime meta.numericType(X)) {
         .bool => unreachable,
         .int => unreachable,
-        .float => return @import("../float/tan.zig").tan(x),
+        .float => return @tan(x),
         .dyadic => @compileError("zsl.numeric.tan: not implemented for " ++ @typeName(X) ++ " yet."),
         .complex => return @import("tan/complex.zig").tan(x),
         .custom => {

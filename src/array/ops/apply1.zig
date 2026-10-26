@@ -5,14 +5,14 @@ const meta = @import("../../meta.zig");
 const numeric = @import("../../numeric.zig");
 const array = @import("../../array.zig");
 
-const arrutils = @import("../utils.zig");
+const utils = @import("../utils.zig");
 
 pub fn Apply1(comptime X: type, comptime op: anytype) type {
     const Op = @TypeOf(op);
     const opinfo = @typeInfo(Op);
 
     comptime if (!meta.isArray(X) or
-        opinfo != .@"fn" or opinfo.@"fn".params.len != 1)
+        opinfo != .@"fn" or opinfo.@"fn".param_types.len != 1)
         @compileError("zsl.array.Apply1: X must be an array type, and op must be a function of one argument, got\n\tX = " ++
             @typeName(X) ++ "\n\tOp = " ++ @typeName(Op) ++ "\n");
 
@@ -142,7 +142,7 @@ pub fn apply1Alloc(allocator: std.mem.Allocator, x: anytype, comptime op: anytyp
             allocator,
             x.shape[0..x.ndim],
             if (comptime meta.isDenseArray(X))
-                arrutils.orderFromStrides(x.strides[0..x.ndim])
+                utils.orderFromStrides(x.strides[0..x.ndim])
             else
                 X.storage_order,
         ),
@@ -196,7 +196,7 @@ pub fn apply1Into(o: anytype, x: anytype, comptime opInto: anytype) !void {
 
     comptime if (!meta.isPointer(O) or meta.isConstPointer(O) or !meta.isArray(meta.Child(O)) or
         !meta.isArray(X) or
-        opinfo != .@"fn" or opinfo.@"fn".params.len != 2)
+        opinfo != .@"fn" or opinfo.@"fn".param_types.len != 2)
         @compileError("zsl.array.apply1Into: o must be a mutable one-item pointer to an array, x must be an array, and opInto must be a function of two arguments, got\n\to: " ++
             @typeName(O) ++ "\n\tx: " ++ @typeName(X) ++ "\n\topInto: " ++ @typeName(OpInto) ++ "\n");
 
@@ -210,11 +210,11 @@ pub fn apply1Into(o: anytype, x: anytype, comptime opInto: anytype) !void {
     const x_shape = if (comptime meta.isStaticArray(X)) X.shape[0..X.ndim] else x.shape[0..x.ndim];
 
     const broadcast_shape = if (comptime meta.isStaticArray(O) and meta.isStaticArray(X))
-        comptime arrutils.broadcastShapes(&.{ o_shape, x_shape }) catch
+        comptime utils.broadcastShapes(&.{ o_shape, x_shape }) catch
             @compileError("zsl.array.apply1Into: static arrays o and x must have compatible compile time shapes, got\n\to: *" ++
                 @typeName(O) ++ "\n\tx: " ++ @typeName(X) ++ "\n")
     else
-        try arrutils.broadcastShapes(&.{ o_shape, x_shape });
+        try utils.broadcastShapes(&.{ o_shape, x_shape });
     if (comptime meta.isStaticArray(O) and meta.isStaticArray(X)) {
         if (comptime !std.mem.eql(usize, o_shape, broadcast_shape.shape[0..broadcast_shape.ndim]))
             @compileError("zsl.array.apply1Into: static arrays o and x must have compatible compile time shapes, got\n\to: *" ++
@@ -272,7 +272,7 @@ pub fn apply1Into(o: anytype, x: anytype, comptime opInto: anytype) !void {
         }
     }
 
-    return apply1IntoUnchecked(o, x, opInto);
+    return array.apply1IntoUnchecked(o, x, opInto);
 }
 
 /// Applies a unary into operation elementwise between an output and and input
@@ -305,7 +305,7 @@ pub fn apply1IntoUnchecked(o: anytype, x: anytype, comptime opInto: anytype) voi
 
     comptime if (!meta.isPointer(O) or meta.isConstPointer(O) or !meta.isArray(meta.Child(O)) or
         !meta.isArray(X) or
-        opinfo != .@"fn" or opinfo.@"fn".params.len != 2)
+        opinfo != .@"fn" or opinfo.@"fn".param_types.len != 2)
         @compileError("zsl.array.apply1IntoUnchecked: o must be a mutable one-item pointer to an array, x must be an array, and opInto must be a function of two arguments, got\n\to: " ++
             @typeName(O) ++ "\n\tx: " ++ @typeName(X) ++ "\n\topInto: " ++ @typeName(OpInto) ++ "\n");
 

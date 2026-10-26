@@ -1,14 +1,13 @@
 const std = @import("std");
 
 const meta = @import("../meta.zig");
-const int = @import("../int.zig");
-const numeric = @import("../numeric.zig");
 
+const numeric = @import("../numeric.zig");
 const vector = @import("../vector.zig");
 const matrix = @import("../matrix.zig");
 const array = @import("../array.zig");
 
-const arrutils = @import("utils.zig");
+const utils = @import("utils.zig");
 
 /// Dense `n`-dimensional array type, represented as a contiguous array of
 /// elements of type `N` and a set of strides.
@@ -33,8 +32,8 @@ pub fn Dense(N: type) type {
         pub const empty: array.Dense(N) = .{
             .data = &.{},
             .ndim = 0,
-            .shape = .{0} ** array.max_dimensions,
-            .strides = .{0} ** array.max_dimensions,
+            .shape = @splat(0),
+            .strides = @splat(0),
             .flags = .{ .owns_data = false },
         };
 
@@ -70,8 +69,8 @@ pub fn Dense(N: type) type {
             }
 
             var size: usize = 1;
-            var array_shape: [array.max_dimensions]usize = .{0} ** array.max_dimensions;
-            var array_strides: [array.max_dimensions]isize = .{0} ** array.max_dimensions;
+            var array_shape: [array.max_dimensions]usize = @splat(0);
+            var array_strides: [array.max_dimensions]isize = @splat(0);
             var i: usize = 0;
             while (i < shape.len) : (i += 1) {
                 const idx: usize = if (order == .f) i else shape.len - i - 1;
@@ -408,7 +407,7 @@ pub fn Dense(N: type) type {
         /// ## Errors
         /// * `array.Error.PositionOutOfBounds`: If `index` is out of bounds.
         pub fn get(self: array.Dense(N), index: []const usize) !N {
-            try arrutils.checkIndex(self.shape[0..self.ndim], index);
+            try utils.checkIndex(self.shape[0..self.ndim], index);
 
             return self.getAssumeInBounds(index);
         }
@@ -446,7 +445,7 @@ pub fn Dense(N: type) type {
         /// ## Errors
         /// * `array.Error.PositionOutOfBounds`: If `index` is out of bounds.
         pub fn set(self: *array.Dense(N), index: []const usize, value: N) !void {
-            try arrutils.checkIndex(self.shape[0..self.ndim], index);
+            try utils.checkIndex(self.shape[0..self.ndim], index);
 
             self.setAssumeInBounds(index, value);
         }
@@ -555,8 +554,8 @@ pub fn Dense(N: type) type {
                 return array.Error.IncompatibleLayout;
 
             var new_size: usize = 1;
-            var new_shape: [array.max_dimensions]usize = .{0} ** array.max_dimensions;
-            var new_strides: [array.max_dimensions]isize = .{0} ** array.max_dimensions;
+            var new_shape: [array.max_dimensions]usize = @splat(0);
+            var new_strides: [array.max_dimensions]isize = @splat(0);
 
             var i: usize = 0;
             while (i < shape.len) : (i += 1) {
@@ -606,8 +605,16 @@ pub fn Dense(N: type) type {
             return .{
                 .data = self.data,
                 .ndim = 1,
-                .shape = .{self._size()} ++ .{0} ** (array.max_dimensions - 1),
-                .strides = .{1} ++ .{0} ** (array.max_dimensions - 1),
+                .shape = blk: {
+                    var shape: [array.max_dimensions]usize = @splat(0);
+                    shape[0] = self._size();
+                    break :blk shape;
+                },
+                .strides = blk: {
+                    var strides: [array.max_dimensions]isize = @splat(0);
+                    strides[0] = 1;
+                    break :blk strides;
+                },
                 .flags = .{ .owns_data = false, .noconj = self.flags.noconj },
             };
         }
@@ -634,12 +641,12 @@ pub fn Dense(N: type) type {
                 if (usr_axes.len != self.ndim)
                     return array.Error.DimensionMismatch;
 
-                if (!arrutils.isPermutation(usr_axes))
+                if (!utils.isPermutation(usr_axes))
                     return array.Error.InvalidAxes;
             }
 
-            var new_shape: [array.max_dimensions]usize = .{0} ** array.max_dimensions;
-            var new_strides: [array.max_dimensions]isize = .{0} ** array.max_dimensions;
+            var new_shape: [array.max_dimensions]usize = @splat(0);
+            var new_strides: [array.max_dimensions]isize = @splat(0);
 
             var i: usize = 0;
             while (i < self.ndim) : (i += 1) {
@@ -688,8 +695,8 @@ pub fn Dense(N: type) type {
             if (shape.len < self.ndim)
                 return array.Error.TooLittleDimensions;
 
-            var new_shape: [array.max_dimensions]usize = .{0} ** array.max_dimensions;
-            var new_strides: [array.max_dimensions]isize = .{0} ** array.max_dimensions;
+            var new_shape: [array.max_dimensions]usize = @splat(0);
+            var new_strides: [array.max_dimensions]isize = @splat(0);
 
             const dim_offset: usize = shape.len - self.ndim;
 
@@ -750,8 +757,8 @@ pub fn Dense(N: type) type {
                 return array.Error.DimensionMismatch;
 
             var new_ndim: usize = 0;
-            var new_shape: [array.max_dimensions]usize = .{0} ** array.max_dimensions;
-            var new_strides: [array.max_dimensions]isize = .{0} ** array.max_dimensions;
+            var new_shape: [array.max_dimensions]usize = @splat(0);
+            var new_strides: [array.max_dimensions]isize = @splat(0);
 
             var ptr_offset: isize = 0;
 
@@ -850,7 +857,7 @@ pub fn Dense(N: type) type {
                     }
                     try writer.writeAll("):\n\n");
 
-                    return arrutils.format(self, num_fmt, shape, writer);
+                    return utils.format(self, num_fmt, shape, writer);
                 }
             };
         }

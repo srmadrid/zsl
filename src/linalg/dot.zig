@@ -1,5 +1,7 @@
 const linalg = @import("../linalg.zig");
+
 const meta = @import("../meta.zig");
+
 const numeric = @import("../numeric.zig");
 
 pub fn Dot(comptime X: type, comptime Y: type) type {
@@ -47,7 +49,7 @@ pub fn dot(x: anytype, y: anytype) !linalg.Dot(@TypeOf(x), @TypeOf(y)) {
             return linalg.Error.DimensionMismatch;
     }
 
-    return dotUnchecked(x, y);
+    return linalg.dotUnchecked(x, y);
 }
 
 /// Computes the dot product of two vectors, `x ⋅ y = xᴴ y = ∑ᵢ x̄ᵢ yᵢ`, without

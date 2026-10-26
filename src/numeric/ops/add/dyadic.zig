@@ -47,7 +47,7 @@ pub fn add(x: anytype, y: @TypeOf(x)) @TypeOf(x) {
     }
 
     if (order_abs == .eq)
-        return .zero;
+        return .{ .mantissa = 0, .exponent = numeric.lowest(R.Exponent), .positive = true };
 
     var result =
         if (order_abs == .gt)
@@ -154,7 +154,7 @@ fn _subAbs(x: anytype, y: @TypeOf(x)) @TypeOf(x) {
         diff -= 1;
 
     if (diff == 0)
-        return .zero;
+        return .{ .mantissa = 0, .exponent = numeric.lowest(R.Exponent), .positive = true };
 
     const lz = @clz(diff);
 

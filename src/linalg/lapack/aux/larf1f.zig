@@ -1,8 +1,10 @@
-const int = @import("../../../int.zig");
-const linalg = @import("../../../linalg.zig");
-const matrix = @import("../../../matrix.zig");
 const meta = @import("../../../meta.zig");
+
 const numeric = @import("../../../numeric.zig");
+const matrix = @import("../../../matrix.zig");
+
+const linalg = @import("../../../linalg.zig");
+
 const utils = @import("../utils.zig");
 
 /// Applies an elementary reflector `H` to an `m × n` matrix `C`, from either
@@ -73,7 +75,7 @@ pub fn larf1f(
         !meta.isManyItemPointer(C) or meta.isConstPointer(C) or !meta.isNumeric(meta.Child(C)))
         @compileError("zsl.linalg.lapack.larf1f: v must be a many-item pointer to numerics, tau must be a numeric, and c must be a mutable many-item pointer to numerics, got \n\tv: " ++ @typeName(V) ++ "\n\ttau: " ++ @typeName(Ta) ++ "\n\tc: " ++ @typeName(C) ++ "\n");
 
-    if (incv == 0 or ldc < int.max(1, if (layout == .col_major) m else n))
+    if (incv == 0 or ldc < numeric.max(1, if (layout == .col_major) m else n))
         return linalg.lapack.Error.InvalidArgument;
 
     var lastv: usize = 1;
@@ -112,7 +114,7 @@ pub fn larf1f(
                 lastc,
                 numeric.sub(1, tau),
                 c,
-                utils.row_ld(layout, ldc),
+                utils.row_inc(layout, ldc),
             ) catch unreachable;
         } else {
             // `w[0..lastc - 1] = C[1..lastv - 1, 0..lastc - 1]ᴴ v[1..lastv - 1]`.
@@ -171,7 +173,7 @@ pub fn larf1f(
                 lastc,
                 numeric.sub(1, tau),
                 c,
-                utils.col_ld(layout, ldc),
+                utils.col_inc(layout, ldc),
             ) catch unreachable;
         } else {
             // `w[0..lastc - 1] = C[0..lastc - 1, 1..lastv - 1] v[1..lastv - 1]`.
@@ -195,7 +197,7 @@ pub fn larf1f(
                 lastc,
                 1,
                 c,
-                utils.col_ld(layout, ldc),
+                utils.col_inc(layout, ldc),
                 work,
                 1,
             ) catch unreachable;
@@ -207,7 +209,7 @@ pub fn larf1f(
                 work,
                 1,
                 c,
-                utils.col_ld(layout, ldc),
+                utils.col_inc(layout, ldc),
             ) catch unreachable;
 
             // `C[0..lastc - 1, 1..lastv - 1] += -tau w[0..lastc - 1] * v[1..lastv - 1]ᴴ`.

@@ -1,9 +1,9 @@
-const int = @import("../../../int.zig");
-const linalg = @import("../../../linalg.zig");
-const matrix = @import("../../../matrix.zig");
 const meta = @import("../../../meta.zig");
+
 const numeric = @import("../../../numeric.zig");
-const utils = @import("../utils.zig");
+const matrix = @import("../../../matrix.zig");
+
+const linalg = @import("../../../linalg.zig");
 
 /// Solves a system of linear equations with a Cholesky-factored symmetric or
 /// Hermitian positive-definite coefficient matrix, defined as:
@@ -67,7 +67,7 @@ pub fn potrs(
         @compileError("zsl.linalg.lapack.potrs: a must be a many-item pointer to numerics, and b must be a mutable many-item pointer to numerics, got \n\ta: " ++
             @typeName(A) ++ "\n\tb: " ++ @typeName(B) ++ "\n");
 
-    if (lda < int.max(1, n) or ldb < int.max(1, if (layout == .col_major) n else nrhs))
+    if (lda < numeric.max(1, n) or ldb < numeric.max(1, if (layout == .col_major) n else nrhs))
         return linalg.lapack.Error.InvalidArgument;
 
     // Quick return if possible.

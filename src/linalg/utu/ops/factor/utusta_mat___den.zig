@@ -1,7 +1,8 @@
-const linalg = @import("../../../../linalg.zig");
-const matrix = @import("../../../../matrix.zig");
 const meta = @import("../../../../meta.zig");
+
 const numeric = @import("../../../../numeric.zig");
+
+const linalg = @import("../../../../linalg.zig");
 
 pub fn factorIntoUnchecked(o: anytype, x: anytype) !void {
     const O: type = meta.Child(@TypeOf(o));

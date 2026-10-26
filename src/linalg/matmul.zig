@@ -2,8 +2,6 @@ const std = @import("std");
 
 const meta = @import("../meta.zig");
 
-const int = @import("../int.zig");
-
 const numeric = @import("../numeric.zig");
 const vector = @import("../vector.zig");
 const matrix = @import("../matrix.zig");
@@ -368,7 +366,7 @@ pub fn matmulAlloc(allocator: std.mem.Allocator, x: anytype, y: anytype) !linalg
             },
             .sparse => switch (comptime meta.matrixKind(R)) {
                 .general, .triangular => blk: {
-                    const work = try allocator.alloc(usize, int.max(x_rows, y_cols));
+                    const work = try allocator.alloc(usize, numeric.max(x_rows, y_cols));
                     defer allocator.free(work);
 
                     break :blk try R.init(allocator, x_rows, y_cols, matmulNNZ(R, x_rows, y_cols, x_cols, x, y, work));
@@ -383,7 +381,7 @@ pub fn matmulAlloc(allocator: std.mem.Allocator, x: anytype, y: anytype) !linalg
             .static => R.init,
             .dense => try R.init(allocator, if (comptime meta.isVector(X)) y_cols else x_rows),
             .sparse => blk: {
-                const work = try allocator.alloc(usize, int.max(x_rows, y_cols));
+                const work = try allocator.alloc(usize, numeric.max(x_rows, y_cols));
                 defer allocator.free(work);
 
                 break :blk try R.init(allocator, if (comptime meta.isVector(X)) y_cols else x_rows, matmulNNZ(R, x_rows, y_cols, x_cols, x, y, work));
@@ -526,7 +524,7 @@ pub fn matmulInto(o: anytype, x: anytype, y: anytype) !void {
             return vector.Error.InsufficientSpace;
     }
 
-    return matmulIntoUnchecked(o, x, y);
+    return linalg.matmulIntoUnchecked(o, x, y);
 }
 
 /// Performs matrix multiplication between two matrices, or between a matrix and
@@ -641,7 +639,7 @@ pub fn matmulIntoAlloc(allocator: std.mem.Allocator, o: anytype, x: anytype, y: 
             @compileError("zsl.linalg.matmulInto: o cannot point to a sparse matrix if the result is static or dense, got\n\to: *" ++
                 @typeName(O) ++ "x: " ++ @typeName(X) ++ "\n\ty: " ++ @typeName(Y) ++ "\n");
 
-        const work = try allocator.alloc(usize, int.max(o_rows, o_cols));
+        const work = try allocator.alloc(usize, numeric.max(o_rows, o_cols));
         defer allocator.free(work);
 
         const nnz = matmulNNZ(O, o_rows, o_cols, x_cols, x, y, work);
@@ -661,7 +659,7 @@ pub fn matmulIntoAlloc(allocator: std.mem.Allocator, o: anytype, x: anytype, y: 
             @compileError("zsl.linalg.matmulInto: o cannot point to a sparse vector if the result is static or dense, got\n\to: *" ++
                 @typeName(O) ++ "x: " ++ @typeName(X) ++ "\n\ty: " ++ @typeName(Y) ++ "\n");
 
-        const work = try allocator.alloc(usize, int.max(o_rows, o_cols));
+        const work = try allocator.alloc(usize, numeric.max(o_rows, o_cols));
         defer allocator.free(work);
 
         const nnz = matmulNNZ(O, o_rows, o_cols, x, y, work);
@@ -670,7 +668,7 @@ pub fn matmulIntoAlloc(allocator: std.mem.Allocator, o: anytype, x: anytype, y: 
             return vector.Error.InsufficientSpace;
     }
 
-    return matmulIntoUnchecked(o, x, y);
+    return linalg.matmulIntoUnchecked(o, x, y);
 }
 
 /// Performs matrix multiplication between two matrices, or between a matrix and

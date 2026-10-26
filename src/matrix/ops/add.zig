@@ -5,14 +5,14 @@ const meta = @import("../../meta.zig");
 const numeric = @import("../../numeric.zig");
 const matrix = @import("../../matrix.zig");
 
-const matops = @import("../ops.zig");
+const ops = @import("../ops.zig");
 
 pub fn Add(comptime X: type, comptime Y: type) type {
     comptime if (!meta.isMatrix(X) or !meta.isMatrix(Y))
         @compileError("zsl.matrix.Add: X and Y must be matrix types, got\n\tX = " ++
             @typeName(X) ++ "\n\tY = " ++ @typeName(Y) ++ "\n");
 
-    return matops.Apply2(X, Y, numeric.add);
+    return ops.Apply2(X, Y, numeric.add);
 }
 
 /// Performs addition between two matrices.
@@ -42,7 +42,7 @@ pub fn Add(comptime X: type, comptime Y: type) type {
 /// * `matrix.Error.DimensionMismatch`: If the two matrices do not have the same
 ///   dimensions. Can only happen if both operands are matrices.
 pub fn add(x: anytype, y: anytype) !matrix.Add(@TypeOf(x), @TypeOf(y)) {
-    return matops.apply2(x, y, numeric.add);
+    return ops.apply2(x, y, numeric.add);
 }
 
 /// Performs addition between two matrices, without performing any dimension
@@ -68,7 +68,7 @@ pub fn add(x: anytype, y: anytype) !matrix.Add(@TypeOf(x), @TypeOf(y)) {
 /// ## Returns
 /// `matrix.Add(@TypeOf(x), @TypeOf(y))`: The result of the addition.
 pub fn addUnchecked(x: anytype, y: anytype) matrix.Add(@TypeOf(x), @TypeOf(y)) {
-    return matops.apply2Unchecked(x, y, numeric.add);
+    return ops.apply2Unchecked(x, y, numeric.add);
 }
 
 /// Performs addition between two matrices, dynamically allocating memory for
@@ -101,7 +101,7 @@ pub fn addUnchecked(x: anytype, y: anytype) matrix.Add(@TypeOf(x), @TypeOf(y)) {
 /// * `matrix.Error.DimensionMismatch`: If the two matrices do not have the same
 ///   dimensions.
 pub fn addAlloc(allocator: std.mem.Allocator, x: anytype, y: anytype) !matrix.Add(@TypeOf(x), @TypeOf(y)) {
-    return matops.apply2Alloc(allocator, x, y, numeric.add);
+    return ops.apply2Alloc(allocator, x, y, numeric.add);
 }
 
 /// Performs computation of the addition of two matrices `x` and `y` into a
@@ -139,7 +139,7 @@ pub fn addInto(o: anytype, x: anytype, y: anytype) !void {
         @compileError("zsl.matrix.addInto: x and y must be matrices, got\n\tx: " ++
             @typeName(X) ++ "\n\ty: " ++ @typeName(Y) ++ "\n");
 
-    return matops.apply2Into(o, x, y, numeric.addInto);
+    return ops.apply2Into(o, x, y, numeric.addInto);
 }
 
 /// Performs computation of the addition of two matrices `x` and `y` into a
@@ -170,5 +170,5 @@ pub fn addIntoUnchecked(o: anytype, x: anytype, y: anytype) void {
         @compileError("zsl.matrix.addIntoUnchecked: x and y must be matrices, got\n\tx: " ++
             @typeName(X) ++ "\n\ty: " ++ @typeName(Y) ++ "\n");
 
-    return matops.apply2IntoUnchecked(o, x, y, numeric.addInto);
+    return ops.apply2IntoUnchecked(o, x, y, numeric.addInto);
 }

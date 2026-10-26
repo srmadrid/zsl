@@ -1,6 +1,7 @@
 const options = @import("options");
 
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
 pub fn Fma(X: type, Y: type, Z: type) type {
@@ -228,7 +229,7 @@ pub fn fma(x: anytype, y: anytype, z: anytype) numeric.Fma(@TypeOf(x), @TypeOf(y
                 .float => return @mulAdd(R, numeric.cast(R, x), numeric.cast(R, y), numeric.cast(R, z)),
                 .dyadic => return @import("fma/dyadic.zig").fma(numeric.cast(R, x), numeric.cast(R, y), numeric.cast(R, z)),
                 .complex => return .{
-                    .re = numeric.fma(x, y, numeric.re(z)),
+                    .re = numeric.cast(numeric.Re(R), numeric.fma(x, y, numeric.re(z))),
                     .im = numeric.cast(numeric.Im(R), numeric.im(z)),
                 },
                 .custom => unreachable,
@@ -245,19 +246,19 @@ pub fn fma(x: anytype, y: anytype, z: anytype) numeric.Fma(@TypeOf(x), @TypeOf(y
             .dyadic => switch (comptime meta.numericType(Z)) {
                 .bool, .int, .float, .dyadic => return @import("fma/dyadic.zig").fma(numeric.cast(R, x), numeric.cast(R, y), numeric.cast(R, z)),
                 .complex => return .{
-                    .re = numeric.fma(x, y, numeric.re(z)),
+                    .re = numeric.cast(numeric.Re(R), numeric.fma(x, y, numeric.re(z))),
                     .im = numeric.cast(numeric.Im(R), numeric.im(z)),
                 },
                 .custom => unreachable,
             },
             .complex => switch (comptime meta.numericType(Z)) {
                 .bool, .int, .float, .dyadic => return .{
-                    .re = numeric.fma(x, numeric.re(y), z),
-                    .im = numeric.mul(x, numeric.im(y)),
+                    .re = numeric.cast(numeric.Re(R), numeric.fma(x, numeric.re(y), z)),
+                    .im = numeric.cast(numeric.Im(R), numeric.mul(x, numeric.im(y))),
                 },
                 .complex => return .{
-                    .re = numeric.fma(x, numeric.re(y), numeric.re(z)),
-                    .im = numeric.fma(x, numeric.im(y), numeric.im(z)),
+                    .re = numeric.cast(numeric.Re(R), numeric.fma(x, numeric.re(y), numeric.re(z))),
+                    .im = numeric.cast(numeric.Im(R), numeric.fma(x, numeric.im(y), numeric.im(z))),
                 },
                 .custom => unreachable,
             },
@@ -273,7 +274,7 @@ pub fn fma(x: anytype, y: anytype, z: anytype) numeric.Fma(@TypeOf(x), @TypeOf(y
                 .float => return @mulAdd(R, numeric.cast(R, x), numeric.cast(R, y), numeric.cast(R, z)),
                 .dyadic => return @import("fma/dyadic.zig").fma(numeric.cast(R, x), numeric.cast(R, y), numeric.cast(R, z)),
                 .complex => return .{
-                    .re = numeric.fma(x, y, numeric.re(z)),
+                    .re = numeric.cast(numeric.Re(R), numeric.fma(x, y, numeric.re(z))),
                     .im = numeric.cast(numeric.Im(R), numeric.im(z)),
                 },
                 .custom => unreachable,
@@ -282,7 +283,7 @@ pub fn fma(x: anytype, y: anytype, z: anytype) numeric.Fma(@TypeOf(x), @TypeOf(y
                 .bool, .int, .float => return @mulAdd(R, numeric.cast(R, x), numeric.cast(R, y), numeric.cast(R, z)),
                 .dyadic => return @import("fma/dyadic.zig").fma(numeric.cast(R, x), numeric.cast(R, y), numeric.cast(R, z)),
                 .complex => return .{
-                    .re = numeric.fma(x, y, numeric.re(z)),
+                    .re = numeric.cast(numeric.Re(R), numeric.fma(x, y, numeric.re(z))),
                     .im = numeric.cast(numeric.Im(R), numeric.im(z)),
                 },
                 .custom => unreachable,
@@ -290,19 +291,19 @@ pub fn fma(x: anytype, y: anytype, z: anytype) numeric.Fma(@TypeOf(x), @TypeOf(y
             .dyadic => switch (comptime meta.numericType(Z)) {
                 .bool, .int, .float, .dyadic => return @import("fma/dyadic.zig").fma(numeric.cast(R, x), numeric.cast(R, y), numeric.cast(R, z)),
                 .complex => return .{
-                    .re = numeric.fma(x, y, numeric.re(z)),
+                    .re = numeric.cast(numeric.Re(R), numeric.fma(x, y, numeric.re(z))),
                     .im = numeric.cast(numeric.Im(R), numeric.im(z)),
                 },
                 .custom => unreachable,
             },
             .complex => switch (comptime meta.numericType(Z)) {
                 .bool, .int, .float, .dyadic => return .{
-                    .re = numeric.fma(x, numeric.re(y), z),
-                    .im = numeric.mul(x, numeric.im(y)),
+                    .re = numeric.cast(numeric.Re(R), numeric.fma(x, numeric.re(y), z)),
+                    .im = numeric.cast(numeric.Im(R), numeric.mul(x, numeric.im(y))),
                 },
                 .complex => return .{
-                    .re = numeric.fma(x, numeric.re(y), numeric.re(z)),
-                    .im = numeric.fma(x, numeric.im(y), numeric.im(z)),
+                    .re = numeric.cast(numeric.Re(R), numeric.fma(x, numeric.re(y), numeric.re(z))),
+                    .im = numeric.cast(numeric.Im(R), numeric.fma(x, numeric.im(y), numeric.im(z))),
                 },
                 .custom => unreachable,
             },
@@ -313,7 +314,7 @@ pub fn fma(x: anytype, y: anytype, z: anytype) numeric.Fma(@TypeOf(x), @TypeOf(y
                 .bool, .int, .float => return @mulAdd(R, numeric.cast(R, x), numeric.cast(R, y), numeric.cast(R, z)),
                 .dyadic => return @import("fma/dyadic.zig").fma(numeric.cast(R, x), numeric.cast(R, y), numeric.cast(R, z)),
                 .complex => return .{
-                    .re = numeric.fma(x, y, numeric.re(z)),
+                    .re = numeric.cast(numeric.Re(R), numeric.fma(x, y, numeric.re(z))),
                     .im = numeric.cast(numeric.Im(R), numeric.im(z)),
                 },
                 .custom => unreachable,
@@ -321,19 +322,19 @@ pub fn fma(x: anytype, y: anytype, z: anytype) numeric.Fma(@TypeOf(x), @TypeOf(y
             .dyadic => switch (comptime meta.numericType(Z)) {
                 .bool, .int, .float, .dyadic => return @import("fma/dyadic.zig").fma(numeric.cast(R, x), numeric.cast(R, y), numeric.cast(R, z)),
                 .complex => return .{
-                    .re = numeric.fma(x, y, numeric.re(z)),
-                    .im = numeric.cast(numeric.Im(R), numeric.im(z)),
+                    .re = numeric.cast(numeric.Re(R), numeric.fma(x, y, numeric.re(z))),
+                    .im = numeric.cast(numeric.Im(R), numeric.cast(numeric.Im(R), numeric.im(z))),
                 },
                 .custom => unreachable,
             },
             .complex => switch (comptime meta.numericType(Z)) {
                 .bool, .int, .float, .dyadic => return .{
-                    .re = numeric.fma(x, numeric.re(y), z),
-                    .im = numeric.mul(x, numeric.im(y)),
+                    .re = numeric.cast(numeric.Re(R), numeric.fma(x, numeric.re(y), z)),
+                    .im = numeric.cast(numeric.Im(R), numeric.mul(x, numeric.im(y))),
                 },
                 .complex => return .{
-                    .re = numeric.fma(x, numeric.re(y), numeric.re(z)),
-                    .im = numeric.fma(x, numeric.im(y), numeric.im(z)),
+                    .re = numeric.cast(numeric.Re(R), numeric.fma(x, numeric.re(y), numeric.re(z))),
+                    .im = numeric.cast(numeric.Im(R), numeric.fma(x, numeric.im(y), numeric.im(z))),
                 },
                 .custom => unreachable,
             },
@@ -343,19 +344,19 @@ pub fn fma(x: anytype, y: anytype, z: anytype) numeric.Fma(@TypeOf(x), @TypeOf(y
             .bool, .int, .float, .dyadic => switch (comptime meta.numericType(Z)) {
                 .bool, .int, .float, .dyadic => return @import("fma/dyadic.zig").fma(numeric.cast(R, x), numeric.cast(R, y), numeric.cast(R, z)),
                 .complex => return .{
-                    .re = numeric.fma(x, y, numeric.re(z)),
+                    .re = numeric.cast(numeric.Re(R), numeric.fma(x, y, numeric.re(z))),
                     .im = numeric.cast(numeric.Im(R), numeric.im(z)),
                 },
                 .custom => unreachable,
             },
             .complex => switch (comptime meta.numericType(Z)) {
                 .bool, .int, .float, .dyadic => return .{
-                    .re = numeric.fma(x, numeric.re(y), z),
-                    .im = numeric.mul(x, numeric.im(y)),
+                    .re = numeric.cast(numeric.Re(R), numeric.fma(x, numeric.re(y), z)),
+                    .im = numeric.cast(numeric.Im(R), numeric.mul(x, numeric.im(y))),
                 },
                 .complex => return .{
-                    .re = numeric.fma(x, numeric.re(y), numeric.re(z)),
-                    .im = numeric.fma(x, numeric.im(y), numeric.im(z)),
+                    .re = numeric.cast(numeric.Re(R), numeric.fma(x, numeric.re(y), numeric.re(z))),
+                    .im = numeric.cast(numeric.Re(R), numeric.fma(x, numeric.im(y), numeric.im(z))),
                 },
                 .custom => unreachable,
             },
@@ -364,23 +365,23 @@ pub fn fma(x: anytype, y: anytype, z: anytype) numeric.Fma(@TypeOf(x), @TypeOf(y
         .complex => switch (comptime meta.numericType(Y)) {
             .bool, .int, .float, .dyadic => switch (comptime meta.numericType(Z)) {
                 .bool, .int, .float, .dyadic => return .{
-                    .re = numeric.fma(numeric.re(x), y, z),
-                    .im = numeric.mul(numeric.im(x), y),
+                    .re = numeric.cast(numeric.Re(R), numeric.fma(numeric.re(x), y, z)),
+                    .im = numeric.cast(numeric.Im(R), numeric.mul(numeric.im(x), y)),
                 },
                 .complex => return .{
-                    .re = numeric.fma(numeric.re(x), y, numeric.re(z)),
-                    .im = numeric.fma(numeric.im(x), y, numeric.im(z)),
+                    .re = numeric.cast(numeric.Re(R), numeric.fma(numeric.re(x), y, numeric.re(z))),
+                    .im = numeric.cast(numeric.Im(R), numeric.fma(numeric.im(x), y, numeric.im(z))),
                 },
                 .custom => unreachable,
             },
             .complex => switch (comptime meta.numericType(Z)) {
                 .bool, .int, .float, .dyadic => return .{
-                    .re = numeric.fma(numeric.re(x), numeric.re(y), numeric.fma(numeric.neg(numeric.im(x)), numeric.im(y), z)),
-                    .im = numeric.fma(numeric.re(x), numeric.im(y), numeric.mul(numeric.im(x), numeric.re(y))),
+                    .re = numeric.cast(numeric.Re(R), numeric.fma(numeric.re(x), numeric.re(y), numeric.fma(numeric.neg(numeric.im(x)), numeric.im(y), z))),
+                    .im = numeric.cast(numeric.Im(R), numeric.fma(numeric.re(x), numeric.im(y), numeric.mul(numeric.im(x), numeric.re(y)))),
                 },
                 .complex => return .{
-                    .re = numeric.fma(numeric.re(x), numeric.re(y), numeric.fma(numeric.neg(numeric.im(x)), numeric.im(y), numeric.re(z))),
-                    .im = numeric.fma(numeric.re(x), numeric.im(y), numeric.fma(numeric.im(x), numeric.re(y), numeric.im(z))),
+                    .re = numeric.cast(numeric.Re(R), numeric.fma(numeric.re(x), numeric.re(y), numeric.fma(numeric.neg(numeric.im(x)), numeric.im(y), numeric.re(z)))),
+                    .im = numeric.cast(numeric.Im(R), numeric.fma(numeric.re(x), numeric.im(y), numeric.fma(numeric.im(x), numeric.re(y), numeric.im(z)))),
                 },
                 .custom => unreachable,
             },

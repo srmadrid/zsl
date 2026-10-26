@@ -1,7 +1,25 @@
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
-pub fn bitSize(x: anytype) bool {
+/// Returns the number of bits used to represent a numeric value (for
+/// `comptime_int`, the minimal number of bits needed to represent the value,
+/// sign bit included).
+///
+/// ## Signature
+/// ```zig
+/// numeric.bitSize(x: X) u16
+/// ```
+///
+/// ## Arguments
+/// * `x` (`anytype`): The numeric value.
+///
+/// ## Returns
+/// `u16`: The number of bits.
+///
+/// ## Custom type support
+/// `X` must implement `fn bitSize(X) u16`.
+pub fn bitSize(x: anytype) u16 {
     const X: type = @TypeOf(x);
 
     switch (comptime meta.numericType(X)) {

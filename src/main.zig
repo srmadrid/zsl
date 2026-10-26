@@ -4,7 +4,7 @@ const zsl = @import("zsl");
 pub fn main(init: std.process.Init) !void {
     @setEvalBranchQuota(100_000);
 
-    const N: type = zsl.numeric.Complex(f64);
+    const N: type = zsl.numeric.Dyadic(2048, 32);
     const layout: zsl.matrix.Layout = .col_major;
 
     // const arena = init.arena.allocator();
@@ -25,7 +25,7 @@ pub fn main(init: std.process.Init) !void {
     var xxh: zsl.matrix.general.Dense(N, layout) = try zsl.linalg.matmulAlloc(gpa, x, x.adjointView());
     defer xxh.deinit(gpa);
 
-    const a: zsl.matrix.hermitian.Dense(N, .upper, layout) = try xxh.hermitianView(.upper);
+    const a: zsl.matrix.symmetric.Dense(N, .upper, layout) = try xxh.symmetricView(.upper);
 
     std.debug.print("A: {f}\n", .{a.formatter("{d:.4}")});
 

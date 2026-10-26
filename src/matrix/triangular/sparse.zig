@@ -3,10 +3,9 @@ const std = @import("std");
 const meta = @import("../../meta.zig");
 
 const numeric = @import("../../numeric.zig");
-
 const matrix = @import("../../matrix.zig");
 
-const matutils = @import("../utils.zig");
+const utils = @import("../utils.zig");
 
 /// Sparse triangular matrix type, represented in either CSC or CSR format,
 /// depending on if `order` is column-major or row-major, respectively. Only the
@@ -250,7 +249,7 @@ pub fn Sparse(N: type, uplo: matrix.Uplo, diag: matrix.Diag, layout: matrix.Layo
 
                     try writer.print("zsl.matrix.triangular.Sparse({s}, .{s}, .{s}, .{s}) ({d} × {d}):\n\n", .{ @typeName(N), @tagName(uplo), @tagName(diag), @tagName(layout), rows, cols });
 
-                    return matutils.format(self, num_fmt, rows, cols, writer);
+                    return utils.format(self, num_fmt, rows, cols, writer);
                 }
             };
         }

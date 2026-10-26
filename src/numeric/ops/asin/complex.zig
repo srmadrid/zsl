@@ -15,6 +15,6 @@ pub fn asin(x: anytype) @TypeOf(x) {
 
     return .{
         .re = re,
-        .im = if (numeric.lt(numeric.im(x), 1)) numeric.neg(im) else im,
+        .im = if (numeric.lt(numeric.im(x), 0)) numeric.neg(im) else im,
     };
 }

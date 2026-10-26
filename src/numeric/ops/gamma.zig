@@ -1,4 +1,7 @@
+const std = @import("std");
+
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
 pub fn Gamma(X: type) type {
@@ -56,7 +59,7 @@ pub fn gamma(x: anytype) numeric.Gamma(@TypeOf(x)) {
     switch (comptime meta.numericType(X)) {
         .bool => unreachable,
         .int => unreachable,
-        .float => return @import("../float/gamma.zig").gamma(x),
+        .float => return std.math.gamma(x),
         .dyadic => @compileError("zsl.numeric.gamma: not implemented for " ++ @typeName(X) ++ " yet."),
         .complex => @compileError("zsl.numeric.gamma: not implemented for " ++ @typeName(X) ++ " yet."),
         .custom => {

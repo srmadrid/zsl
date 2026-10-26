@@ -3,11 +3,9 @@ const std = @import("std");
 const meta = @import("../../meta.zig");
 
 const numeric = @import("../../numeric.zig");
-const int = @import("../../int.zig");
-
 const matrix = @import("../../matrix.zig");
 
-const matutils = @import("../utils.zig");
+const utils = @import("../utils.zig");
 
 /// Static permutation matrix type, represented as a contiguous array of `size`
 /// elements of type `usize` holding a permutation of `0 .. size`. If
@@ -169,7 +167,7 @@ pub fn Static(size_: comptime_int, N: type, direction_: matrix.permutation.Direc
                 pub fn format(self: matrix.permutation.Static(size, N, direction).Formatter(num_fmt), writer: *std.Io.Writer) !void {
                     try writer.print("zsl.matrix.permutation.Static({d}, {s}) ({d} × {d}):\n\n", .{ size, @typeName(N), rows, cols });
 
-                    return matutils.format(self, num_fmt, rows, cols, writer);
+                    return utils.format(self, num_fmt, rows, cols, writer);
                 }
             };
         }

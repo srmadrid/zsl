@@ -1,13 +1,9 @@
-const std = @import("std");
-
-const options = @import("options");
-
-const int = @import("../../../int.zig");
-const linalg = @import("../../../linalg.zig");
-const matrix = @import("../../../matrix.zig");
 const meta = @import("../../../meta.zig");
+
 const numeric = @import("../../../numeric.zig");
-const thread = @import("../../../thread.zig");
+const matrix = @import("../../../matrix.zig");
+
+const linalg = @import("../../../linalg.zig");
 
 /// Solves a triangular matrix equation defined as;
 ///
@@ -99,7 +95,7 @@ pub fn trsm(
     const nrowa: usize = if (side == .left) m else n;
 
     if (layout == .col_major) {
-        if (lda < int.max(1, nrowa) or ldb < int.max(1, m))
+        if (lda < numeric.max(1, nrowa) or ldb < numeric.max(1, m))
             return linalg.blas.Error.InvalidArgument;
 
         // Quick return if possible.
@@ -119,7 +115,7 @@ pub fn trsm(
         else
             k_trsm(side, uplo, transa, diag, m, n, alpha, a, lda, b, ldb, false);
     } else {
-        if (lda < int.max(1, nrowa) or ldb < int.max(1, n))
+        if (lda < numeric.max(1, nrowa) or ldb < numeric.max(1, n))
             return linalg.blas.Error.InvalidArgument;
 
         // Quick return if possible.

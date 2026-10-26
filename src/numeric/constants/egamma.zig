@@ -1,4 +1,5 @@
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
 /// Returns the Euler-Mascheroni constant (`γ`) for the given numeric type `N`.

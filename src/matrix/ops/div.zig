@@ -5,14 +5,14 @@ const meta = @import("../../meta.zig");
 const numeric = @import("../../numeric.zig");
 const matrix = @import("../../matrix.zig");
 
-const matops = @import("../ops.zig");
+const ops = @import("../ops.zig");
 
 pub fn Div(comptime X: type, comptime Y: type) type {
     comptime if (!meta.isMatrix(X) or !meta.isNumeric(Y))
         @compileError("zsl.matrix.Div: X must be a matrix type and Y must be a numeric type, got\n\tX = " ++
             @typeName(X) ++ "\n\tY = " ++ @typeName(Y) ++ "\n");
 
-    return matops.Apply2(X, Y, numeric.div);
+    return ops.Apply2(X, Y, numeric.div);
 }
 
 /// Performs division of a matrix by a numeric.
@@ -32,7 +32,7 @@ pub fn Div(comptime X: type, comptime Y: type) type {
 /// ## Returns
 /// `matrix.Div(@TypeOf(x), @TypeOf(y))`: The result of the division.
 pub fn div(x: anytype, y: anytype) matrix.Div(@TypeOf(x), @TypeOf(y)) {
-    return matops.apply2Unchecked(x, y, numeric.div);
+    return ops.apply2Unchecked(x, y, numeric.div);
 }
 
 /// Performs division of matrix by a numeric, dynamically allocating memory for
@@ -58,7 +58,7 @@ pub fn div(x: anytype, y: anytype) matrix.Div(@TypeOf(x), @TypeOf(y)) {
 /// ## Errors
 /// * `std.mem.Allocator.Error.OutOfMemory`: If memory allocation fails.
 pub fn divAlloc(allocator: std.mem.Allocator, x: anytype, y: anytype) !matrix.Div(@TypeOf(x), @TypeOf(y)) {
-    return matops.apply2Alloc(allocator, x, y, numeric.div);
+    return ops.apply2Alloc(allocator, x, y, numeric.div);
 }
 
 /// Performs computation of the division of a matrix `x` and a numeric `y` into
@@ -94,7 +94,7 @@ pub fn divInto(o: anytype, x: anytype, y: anytype) !void {
         @compileError("zsl.matrix.divInto: x must be a matrix and y must be a numeric, got\n\tx: " ++
             @typeName(X) ++ "\n\ty: " ++ @typeName(Y) ++ "\n");
 
-    return matops.apply2Into(o, x, y, numeric.divInto);
+    return ops.apply2Into(o, x, y, numeric.divInto);
 }
 
 /// Performs computation of the division of a matrix `x` and a numeric `y` into
@@ -123,5 +123,5 @@ pub fn divIntoUnchecked(o: anytype, x: anytype, y: anytype) !void {
         @compileError("zsl.matrix.divIntoUnchecked: x must be a matrix and y must be a numeric, got\n\tx: " ++
             @typeName(X) ++ "\n\ty: " ++ @typeName(Y) ++ "\n");
 
-    return matops.apply2IntoUnchecked(o, x, y, numeric.divInto);
+    return ops.apply2IntoUnchecked(o, x, y, numeric.divInto);
 }

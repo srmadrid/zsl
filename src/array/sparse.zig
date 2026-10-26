@@ -3,10 +3,9 @@ const std = @import("std");
 const meta = @import("../meta.zig");
 
 const numeric = @import("../numeric.zig");
-
 const array = @import("../array.zig");
 
-const arrutils = @import("utils.zig");
+const utils = @import("utils.zig");
 
 /// Sparse `n`-dimensional array type in CSF format, the natural generalization
 /// of CSC (`order == .f`) and CSR (`order == .c`) to arbitrary dimensions.
@@ -36,14 +35,14 @@ pub fn Sparse(N: type, comptime order: array.Order) type {
 
         pub const empty: array.Sparse(N, order) = .{
             .data = &.{},
-            .idx = .{&.{}} ** array.max_dimensions,
-            .ptr = .{&.{}} ** array.max_dimensions,
+            .idx = @splat(&.{}),
+            .ptr = @splat(&.{}),
             .nnz = 0,
             .ndim = 0,
-            .shape = .{0} ** array.max_dimensions,
+            .shape = @splat(0),
             ._dlen = 0,
-            ._ilen = .{0} ** array.max_dimensions,
-            ._plen = .{0} ** array.max_dimensions,
+            ._ilen = @splat(0),
+            ._plen = @splat(0),
             .flags = .{ .owns_data = false },
         };
 
@@ -143,7 +142,7 @@ pub fn Sparse(N: type, comptime order: array.Order) type {
         /// ## Errors
         /// * `array.Error.PositionOutOfBounds`: If `index` is out of bounds.
         pub fn get(self: array.Sparse(N, order), index: []const usize) !N {
-            try arrutils.checkIndex(self.shape[0..self.ndim], index);
+            try utils.checkIndex(self.shape[0..self.ndim], index);
 
             return self.getAssumeInBounds(index);
         }
@@ -217,7 +216,7 @@ pub fn Sparse(N: type, comptime order: array.Order) type {
         /// * `array.Error.BreaksStructure`: If the position is not already
         ///   stored as a non-zero.
         pub fn set(self: *array.Sparse(N, order), index: []const usize, value: N) !void {
-            try arrutils.checkIndex(self.shape[0..self.ndim], index);
+            try utils.checkIndex(self.shape[0..self.ndim], index);
 
             return self.setAssumeInBounds(index, value);
         }
@@ -300,7 +299,7 @@ pub fn Sparse(N: type, comptime order: array.Order) type {
                     }
                     try writer.writeAll("):\n\n");
 
-                    return arrutils.format(self, num_fmt, shape, writer);
+                    return utils.format(self, num_fmt, shape, writer);
                 }
             };
         }

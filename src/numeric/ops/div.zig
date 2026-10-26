@@ -1,4 +1,5 @@
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
 pub fn Div(X: type, Y: type) type {
@@ -133,8 +134,8 @@ pub fn div(x: anytype, y: anytype) numeric.Div(@TypeOf(x), @TypeOf(y)) {
         },
         .complex => switch (comptime meta.numericType(Y)) {
             .bool, .int, .float, .dyadic => return .{
-                .re = numeric.div(numeric.re(x), y),
-                .im = numeric.div(numeric.im(x), y),
+                .re = numeric.cast(numeric.Re(R), numeric.div(numeric.re(x), y)),
+                .im = numeric.cast(numeric.Im(R), numeric.div(numeric.im(x), y)),
             },
             .complex => return @import("div/complex.zig").div_cc(numeric.cast(R, x), numeric.cast(R, y)),
             .custom => unreachable,

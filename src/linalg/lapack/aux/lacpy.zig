@@ -1,6 +1,5 @@
-const int = @import("../../../int.zig");
-const matrix = @import("../../../matrix.zig");
 const numeric = @import("../../../numeric.zig");
+const matrix = @import("../../../matrix.zig");
 
 pub fn lacpy(
     layout: matrix.Layout,
@@ -17,7 +16,7 @@ pub fn lacpy(
             if (layout == .col_major) {
                 if (_uplo == .upper) {
                     for (0..n) |j| {
-                        for (0..int.min(j + 1, m)) |i| {
+                        for (0..numeric.min(j + 1, m)) |i| {
                             numeric.set(&b[i + j * ldb], a[i + j * lda]);
                         }
                     }
@@ -37,7 +36,7 @@ pub fn lacpy(
                     }
                 } else {
                     for (0..m) |i| {
-                        for (0..int.min(i + 1, n)) |j| {
+                        for (0..numeric.min(i + 1, n)) |j| {
                             numeric.set(&b[i * ldb + j], a[i * lda + j]);
                         }
                     }

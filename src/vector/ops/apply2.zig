@@ -279,7 +279,7 @@ pub fn apply2Into(o: anytype, x: anytype, y: anytype, comptime opInto: anytype) 
     comptime if (!meta.isPointer(O) or meta.isConstPointer(O) or !meta.isVector(meta.Child(O)) or
         (!meta.isVector(X) and !meta.isNumeric(X)) or (!meta.isVector(Y) and !meta.isNumeric(Y)) or
         (!meta.isVector(X) and !meta.isVector(Y)) or
-        opinfo != .@"fn" or opinfo.@"fn".params.len != 3)
+        opinfo != .@"fn" or opinfo.@"fn".param_types.len != 3)
         @compileError("zsl.vector.apply2Into: o must be a mutable one-item pointer to a vector, at least one of x or y must be a vector, the other must be a vector or a numeric, and opInto must be a function of three arguments, got\n\to: " ++
             @typeName(O) ++ "\n\tx: " ++ @typeName(X) ++ "\n\ty: " ++ @typeName(Y) ++ "\n\topInto: " ++ @typeName(OpInto) ++ "\n");
 
@@ -362,7 +362,7 @@ pub fn apply2IntoUnchecked(o: anytype, x: anytype, y: anytype, comptime opInto: 
     comptime if (!meta.isPointer(O) or meta.isConstPointer(O) or !meta.isVector(meta.Child(O)) or
         (!meta.isVector(X) and !meta.isNumeric(X)) or (!meta.isVector(Y) and !meta.isNumeric(Y)) or
         (!meta.isVector(X) and !meta.isVector(Y)) or
-        opinfo != .@"fn" or opinfo.@"fn".params.len != 3)
+        opinfo != .@"fn" or opinfo.@"fn".param_types.len != 3)
         @compileError("zsl.vector.apply2IntoUnchecked: o must be a mutable one-item pointer to a vector, at least one of x or y must be a vector, the other must be a vector or a numeric, and opInto must be a function of three arguments, got\n\to: " ++
             @typeName(O) ++ "\n\tx: " ++ @typeName(X) ++ "\n\ty: " ++ @typeName(Y) ++ "\n\topInto: " ++ @typeName(OpInto) ++ "\n");
 

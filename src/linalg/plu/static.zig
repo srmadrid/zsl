@@ -1,10 +1,9 @@
-const std = @import("std");
-
-const int = @import("../../int.zig");
-const linalg = @import("../../linalg.zig");
-const matrix = @import("../../matrix.zig");
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
+const matrix = @import("../../matrix.zig");
+
+const linalg = @import("../../linalg.zig");
 
 pub fn Static(rows_: comptime_int, cols_: comptime_int, N: type, layout: matrix.Layout) type {
     if (!meta.isNumeric(N))
@@ -12,7 +11,7 @@ pub fn Static(rows_: comptime_int, cols_: comptime_int, N: type, layout: matrix.
 
     return struct {
         data: [rows * cols]N,
-        pivots: [int.min(rows, cols)]usize,
+        pivots: [numeric.min(rows, cols)]usize,
 
         // Type signatures
         pub const is_plu = true;
@@ -38,7 +37,7 @@ pub fn Static(rows_: comptime_int, cols_: comptime_int, N: type, layout: matrix.
                 _p.idx[i] = i;
             }
 
-            comptime var i: usize = int.min(rows, cols);
+            comptime var i: usize = numeric.min(rows, cols);
             inline while (i > 0) {
                 i -= 1;
 
@@ -50,19 +49,19 @@ pub fn Static(rows_: comptime_int, cols_: comptime_int, N: type, layout: matrix.
             return _p;
         }
 
-        pub fn l(self: linalg.plu.Static(rows, cols, N, layout)) matrix.triangular.Static(rows, int.min(rows, cols), N, .lower, .unit, layout) {
-            var _l: matrix.triangular.Static(rows, int.min(rows, cols), N, .lower, .unit, layout) = .init;
+        pub fn l(self: linalg.plu.Static(rows, cols, N, layout)) matrix.triangular.Static(rows, numeric.min(rows, cols), N, .lower, .unit, layout) {
+            var _l: matrix.triangular.Static(rows, numeric.min(rows, cols), N, .lower, .unit, layout) = .init;
 
             if (comptime layout == .col_major) {
-                inline for (0..int.min(rows, cols)) |j| {
+                inline for (0..numeric.min(rows, cols)) |j| {
                     inline for (j + 1..rows) |i| {
                         numeric.set(&_l.data[i + j * rows], self.data[i + j * rows]);
                     }
                 }
             } else {
                 inline for (0..rows) |i| {
-                    inline for (0..i) |j| {
-                        numeric.set(&_l.data[i * int.min(rows, cols) + j], self.data[i * int.min(rows, cols) + j]);
+                    inline for (0..numeric.min(i, numeric.min(rows, cols))) |j| {
+                        numeric.set(&_l.data[i * numeric.min(rows, cols) + j], self.data[i * numeric.min(rows, cols) + j]);
                     }
                 }
             }
@@ -70,17 +69,17 @@ pub fn Static(rows_: comptime_int, cols_: comptime_int, N: type, layout: matrix.
             return _l;
         }
 
-        pub fn u(self: linalg.plu.Static(rows, cols, N, layout)) matrix.triangular.Static(int.min(rows, cols), cols, N, .upper, .non_unit, layout) {
-            var _u: matrix.triangular.Static(int.min(rows, cols), cols, N, .upper, .non_unit, layout) = .init;
+        pub fn u(self: linalg.plu.Static(rows, cols, N, layout)) matrix.triangular.Static(numeric.min(rows, cols), cols, N, .upper, .non_unit, layout) {
+            var _u: matrix.triangular.Static(numeric.min(rows, cols), cols, N, .upper, .non_unit, layout) = .init;
 
             if (comptime layout == .col_major) {
                 inline for (0..cols) |j| {
-                    inline for (0..j + 1) |i| {
-                        numeric.set(&_u.data[i + j * int.min(rows, cols)], self.data[i + j * int.min(rows, cols)]);
+                    inline for (0..numeric.min(j + 1, numeric.min(rows, cols))) |i| {
+                        numeric.set(&_u.data[i + j * numeric.min(rows, cols)], self.data[i + j * numeric.min(rows, cols)]);
                     }
                 }
             } else {
-                inline for (0..int.min(rows, cols)) |i| {
+                inline for (0..numeric.min(rows, cols)) |i| {
                     inline for (i..cols) |j| {
                         numeric.set(&_u.data[i * cols + j], self.data[i * cols + j]);
                     }

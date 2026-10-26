@@ -1,4 +1,7 @@
+const std = @import("std");
+
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
 pub fn Acosh(X: type) type {
@@ -52,7 +55,7 @@ pub fn acosh(x: anytype) numeric.Acosh(@TypeOf(x)) {
     switch (comptime meta.numericType(X)) {
         .bool => unreachable,
         .int => unreachable,
-        .float => return @import("../float/acosh.zig").acosh(x),
+        .float => return std.math.acosh(x),
         .dyadic => @compileError("zsl.numeric.acosh: not implemented for " ++ @typeName(X) ++ " yet."),
         .complex => return @import("acosh/complex.zig").acosh(x),
         .custom => {

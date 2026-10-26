@@ -1,6 +1,12 @@
 const numeric = @import("../../../numeric.zig");
 
 pub fn pow_rc(x: anytype, y: anytype) @TypeOf(y) {
+    if (numeric.lt(x, 0))
+        return pow_cc(numeric.cast(@TypeOf(y), x), y);
+
+    if (numeric.eq(x, 0))
+        return zeroPow(y);
+
     const r = numeric.pow(x, numeric.re(y));
     const theta = numeric.mul(numeric.im(y), numeric.ln(x));
 
@@ -21,6 +27,9 @@ pub fn pow_cr(x: anytype, y: numeric.Re(@TypeOf(x))) @TypeOf(x) {
 }
 
 pub fn pow_cc(x: anytype, y: @TypeOf(x)) @TypeOf(x) {
+    if (numeric.eq(x, 0))
+        return zeroPow(y);
+
     const r = numeric.abs(x);
     const theta = numeric.arg(x);
     const ln_r = numeric.ln(r);
@@ -32,4 +41,16 @@ pub fn pow_cc(x: anytype, y: @TypeOf(x)) @TypeOf(x) {
         .re = numeric.mul(a, numeric.cos(b)),
         .im = numeric.mul(a, numeric.sin(b)),
     };
+}
+
+fn zeroPow(y: anytype) @TypeOf(y) {
+    const Y: type = @TypeOf(y);
+
+    if (numeric.eq(y, 0))
+        return numeric.cast(Y, 1);
+
+    if (numeric.gt(numeric.re(y), 0))
+        return numeric.cast(Y, 0);
+
+    return numeric.nan(Y);
 }

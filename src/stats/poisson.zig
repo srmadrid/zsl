@@ -26,7 +26,7 @@ pub fn Poisson(comptime Int: type, comptime Real: type) type {
         /// ## Arguments
         /// * `lambda` (`Real`): The expected rate of occurrences (must be
         ///   positive non-zero).
-        pub fn init(lambda: Real) Poisson(Int, Real) {
+        pub fn init(lambda: Real) stats.Poisson(Int, Real) {
             return .{
                 .lambda = lambda,
                 .enl = numeric.exp(numeric.neg(lambda)),
@@ -43,7 +43,7 @@ pub fn Poisson(comptime Int: type, comptime Real: type) type {
         ///
         /// ## Returns
         /// `Int`: A random number of events generated based on `lambda`.
-        pub fn sample(self: Poisson(Int, Real), prng: std.Random) Int {
+        pub fn sample(self: stats.Poisson(Int, Real), prng: std.Random) Int {
             var k = numeric.cast(Int, 0);
             var p = numeric.cast(Real, 1);
 
@@ -66,7 +66,7 @@ pub fn Poisson(comptime Int: type, comptime Real: type) type {
         ///
         /// ## Returns
         /// `Real`: The probability mass at `k` in the range [0, 1].
-        pub fn pmf(self: Poisson(Int, Real), k: Int) Real {
+        pub fn pmf(self: stats.Poisson(Int, Real), k: Int) Real {
             if (numeric.lt(k, 0))
                 return numeric.cast(Real, 0);
 
@@ -83,7 +83,7 @@ pub fn Poisson(comptime Int: type, comptime Real: type) type {
         ///
         /// ## Returns
         /// `Real`: The natural logarithm of the probability mass at `k`.
-        pub fn lpmf(self: Poisson(Int, Real), k: Int) Real {
+        pub fn lpmf(self: stats.Poisson(Int, Real), k: Int) Real {
             if (numeric.lt(k, 0))
                 return numeric.neg(numeric.inf(Real));
 
@@ -107,7 +107,7 @@ pub fn Poisson(comptime Int: type, comptime Real: type) type {
         ///
         /// ## Returns
         /// `Real`: The cumulative probability in the range [0, 1].
-        pub fn cdf(self: Poisson(Int, Real), k: Int) Real {
+        pub fn cdf(self: stats.Poisson(Int, Real), k: Int) Real {
             if (numeric.lt(k, 0))
                 return numeric.cast(Real, 0);
 
@@ -138,7 +138,7 @@ pub fn Poisson(comptime Int: type, comptime Real: type) type {
         /// ## Returns
         /// `Int`: The smallest number of occurrences whose cumulative
         /// probability meets or exceeds `p`.
-        pub fn icdf(self: Poisson(Int, Real), p: Real) Int {
+        pub fn icdf(self: stats.Poisson(Int, Real), p: Real) Int {
             if (numeric.le(p, 0))
                 return 0;
 

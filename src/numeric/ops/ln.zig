@@ -1,4 +1,5 @@
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
 pub fn Ln(X: type) type {
@@ -51,7 +52,7 @@ pub fn ln(x: anytype) numeric.Ln(@TypeOf(x)) {
     switch (comptime meta.numericType(X)) {
         .bool => unreachable,
         .int => unreachable,
-        .float => return @import("../float/ln.zig").ln(x),
+        .float => return @log(x),
         .dyadic => @compileError("zsl.numeric.ln: not implemented for " ++ @typeName(X) ++ " yet."),
         .complex => return @import("ln/complex.zig").ln(x),
         .custom => {

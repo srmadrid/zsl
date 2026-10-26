@@ -1,13 +1,12 @@
-const std = @import("std");
-
 const options = @import("options");
 
-const int = @import("../../../int.zig");
-const linalg = @import("../../../linalg.zig");
-const matrix = @import("../../../matrix.zig");
 const meta = @import("../../../meta.zig");
-const numeric = @import("../../../numeric.zig");
 const thread = @import("../../../thread.zig");
+
+const numeric = @import("../../../numeric.zig");
+const matrix = @import("../../../matrix.zig");
+
+const linalg = @import("../../../linalg.zig");
 
 /// Performs a rank-1 update of a general matrix defined as:
 ///
@@ -75,7 +74,7 @@ pub fn ger(
     Y = meta.Child(Y);
     A = meta.Child(A);
 
-    if (lda < int.max(1, if (layout == .col_major) m else n) or incx == 0 or incy == 0)
+    if (lda < numeric.max(1, if (layout == .col_major) m else n) or incx == 0 or incy == 0)
         return linalg.blas.Error.InvalidArgument;
 
     // Quick return if possible.
@@ -157,7 +156,7 @@ pub fn gerParallel(
     Y = meta.Child(Y);
     A = meta.Child(A);
 
-    if (lda < int.max(1, if (layout == .col_major) m else n) or incx == 0 or incy == 0)
+    if (lda < numeric.max(1, if (layout == .col_major) m else n) or incx == 0 or incy == 0)
         return linalg.blas.Error.InvalidArgument;
 
     const eff_m = if (layout == .col_major) m else n;
@@ -233,13 +232,13 @@ fn k_ger(m: usize, n: usize, alpha: anytype, x: anytype, incx: isize, y: anytype
     const Y: type = meta.Child(@TypeOf(y));
 
     // Form `A = αx yᵀ + A`.
-    const unroll = 2 * (std.simd.suggestVectorLength(numeric.Fma(X, numeric.Mul(Al, Y), A)) orelse 2);
-    comptime var tile_size = int.max(1, ((3 * options.l1_size) / 4) / (@sizeOf(X) + @sizeOf(A)));
-    tile_size = comptime int.max(1, tile_size -| tile_size % unroll);
+    const unroll = 2 * (meta.suggestVectorLength(numeric.Fma(X, numeric.Mul(Al, Y), A)) orelse 2);
+    comptime var tile_size = numeric.max(1, ((3 * options.l1_size) / 4) / (@sizeOf(X) + @sizeOf(A)));
+    tile_size = comptime numeric.max(1, tile_size -| tile_size % unroll);
 
     var tile_i: usize = 0;
     while (tile_i < m) : (tile_i += tile_size) {
-        const b_len = int.min(tile_size, m - tile_i);
+        const b_len = numeric.min(tile_size, m - tile_i);
         var local_x: [tile_size]X = undefined;
 
         const px = if (incx == 1)
@@ -270,7 +269,7 @@ fn k_ger(m: usize, n: usize, alpha: anytype, x: anytype, incx: isize, y: anytype
                 );
 
                 var i: usize = 0;
-                while (i < (b_len / unroll) * unroll) : (i += unroll) {
+                while (i + unroll <= b_len) : (i += unroll) {
                     inline for (0..unroll) |u| {
                         // a[tile_i + i + u + j * lda] += px[i + u] * temp
                         numeric.fmaInto(

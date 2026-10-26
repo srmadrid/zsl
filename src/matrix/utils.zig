@@ -67,8 +67,7 @@ pub fn hasNZ(m: anytype, row: usize, col: usize) bool {
 }
 
 pub fn format(formatter: anytype, comptime num_fmt: []const u8, rows: usize, cols: usize, writer: *std.Io.Writer) !void {
-    const gap_size: usize = 3;
-    const gap_str = " " ** gap_size;
+    const gap_str = "   ";
 
     var cell_width: usize = 0;
     for (0..rows) |i| {
@@ -83,7 +82,7 @@ pub fn format(formatter: anytype, comptime num_fmt: []const u8, rows: usize, col
     if (cell_width == 0)
         cell_width = 1;
 
-    const inner_width = (cols * cell_width) + ((cols - 1) * gap_size);
+    const inner_width = (cols * cell_width) + ((cols - 1) * gap_str.len);
 
     // Top border
     try writer.writeAll("          ┌");

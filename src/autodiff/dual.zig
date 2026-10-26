@@ -1,10 +1,11 @@
 const std = @import("std");
 
 const meta = @import("../meta.zig");
+
 const numeric = @import("../numeric.zig");
 
-const autodiff = @import("../autodiff.zig");
 const stats = @import("../stats.zig");
+const autodiff = @import("../autodiff.zig");
 
 const dual = @This();
 

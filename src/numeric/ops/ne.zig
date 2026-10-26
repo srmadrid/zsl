@@ -1,4 +1,5 @@
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
 /// Compares any two numerics `x` and `y` for inequality.
@@ -58,16 +59,17 @@ pub fn ne(x: anytype, y: anytype) bool {
         .bool, .int, .float => switch (comptime meta.numericType(Y)) {
             .bool, .int, .float => return numeric.cast(C, x) != numeric.cast(C, y),
             .dyadic => return numeric.order(x, y) != .eq,
-            .complex => return numeric.ne(numeric.re(x), numeric.re(y)) or numeric.ne(numeric.im(x), numeric.im(y)),
+            .complex => return numeric.ne(x, numeric.re(y)) or numeric.ne(0, numeric.im(y)),
             .custom => unreachable,
         },
         .dyadic => switch (comptime meta.numericType(Y)) {
             .bool, .int, .float, .dyadic => return numeric.order(x, y) != .eq,
-            .complex => return numeric.ne(numeric.re(x), numeric.re(y)) or numeric.ne(numeric.im(x), numeric.im(y)),
+            .complex => return numeric.ne(x, numeric.re(y)) or numeric.ne(0, numeric.im(y)),
             .custom => unreachable,
         },
         .complex => switch (comptime meta.numericType(meta.Scalar(X))) {
-            .bool, .int, .float, .dyadic, .complex => return numeric.ne(numeric.re(x), numeric.re(y)) or numeric.ne(numeric.im(x), numeric.im(y)),
+            .bool, .int, .float, .dyadic => return numeric.ne(numeric.re(x), y) or numeric.ne(numeric.im(x), 0),
+            .complex => return numeric.ne(numeric.re(x), numeric.re(y)) or numeric.ne(numeric.im(x), numeric.im(y)),
             .custom => unreachable,
         },
         .custom => unreachable,

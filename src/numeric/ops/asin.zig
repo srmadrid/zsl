@@ -1,4 +1,7 @@
+const std = @import("std");
+
 const meta = @import("../../meta.zig");
+
 const numeric = @import("../../numeric.zig");
 
 pub fn Asin(X: type) type {
@@ -51,7 +54,7 @@ pub fn asin(x: anytype) numeric.Asin(@TypeOf(x)) {
     switch (comptime meta.numericType(X)) {
         .bool => unreachable,
         .int => unreachable,
-        .float => return @import("../float/asin.zig").asin(x),
+        .float => return std.math.asin(x),
         .dyadic => @compileError("zsl.numeric.asin: not implemented for " ++ @typeName(X) ++ " yet."),
         .complex => return @import("asin/complex.zig").asin(x),
         .custom => {
