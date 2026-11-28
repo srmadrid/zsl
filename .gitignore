@@ -1,7 +1,19 @@
 # Build files
 zig-out/
 .zig-cache/
+zig-pkg/
 
-lines.sh
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
 
+# Editors and operating systems
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+
+# Local files
 TODO.md

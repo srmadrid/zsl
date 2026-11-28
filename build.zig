@@ -1,6 +1,19 @@
 const std = @import("std");
 const builtin = @import("builtin");
 
+const test_modules = [_][]const u8{
+    "meta",
+    "numeric",
+    "vector",
+    "matrix",
+    "array",
+    "poly",
+    "linalg",
+    "stats",
+    "autodiff",
+    "thread",
+};
+
 const IntMode = enum {
     default,
     wrap,
@@ -16,7 +29,7 @@ pub fn build(b: *std.Build) void {
     const opt_int_mode = b.option(IntMode, "int_mode", "Integer operation mode") orelse IntMode.wrap;
     options.addOption(IntMode, "int_mode", opt_int_mode);
 
-    const opt_max_threads = b.option(usize, "max_threads", "Maximum number of threads") orelse 64;
+    const opt_max_threads = b.option(usize, "max_threads", "Maximum number of threads taking part in a parallel operation") orelse 128;
     options.addOption(usize, "max_threads", opt_max_threads);
 
     const opt_max_dimensions = b.option(usize, "max_dimensions", "Maximum number of dimensions for dense and strided arrays") orelse 8;
@@ -29,7 +42,7 @@ pub fn build(b: *std.Build) void {
     options.addOption(?[]const u8, "link_lapacke", opt_link_lapacke);
 
     inline for (1..4) |cache_level| {
-        const opt_l_size = b.option(usize, std.fmt.comptimePrint("l{d}_size", .{cache_level}), "Override total L1 data cache size in bytes") orelse
+        const opt_l_size = b.option(usize, std.fmt.comptimePrint("l{d}_size", .{cache_level}), std.fmt.comptimePrint("Override the L{d} {s}cache size in bytes", .{ cache_level, if (cache_level == 1) "data " else "" })) orelse
             if (target.result.cpu.arch == builtin.cpu.arch and
                 target.result.os.tag == builtin.os.tag)
                 getCacheSize(b, cache_level)
@@ -38,7 +51,7 @@ pub fn build(b: *std.Build) void {
 
                 std.debug.print(
                     "warning: cross-compiling ({s}-{s} → {s}-{s}), cannot auto-detect L{d} size; " ++
-                        "pass -Dl{d}-size=<bytes> to tune, defaulting to {d}KB\n",
+                        "pass -Dl{d}_size=<bytes> to tune, defaulting to {d}KB\n",
                     .{
                         @tagName(builtin.cpu.arch),       @tagName(builtin.os.tag),
                         @tagName(target.result.cpu.arch), @tagName(target.result.os.tag),
@@ -89,19 +102,44 @@ pub fn build(b: *std.Build) void {
     const opt_verbose_tests = b.option(bool, "verbose_tests", "Enable verbose output for tests") orelse false;
     options.addOption(bool, "verbose_tests", opt_verbose_tests);
 
-    const lib_unit_tests = b.addTest(.{
-        .root_module = b.createModule(.{
-            .root_source_file = b.path("test/zsl.zig"),
-            .target = target,
-            .optimize = optimize,
-        }),
+    const testing = b.createModule(.{
+        .root_source_file = b.path("test/testing.zig"),
+        .target = target,
+        .optimize = optimize,
+        .imports = &.{.{ .name = "zsl", .module = module }},
     });
 
-    lib_unit_tests.root_module.addImport("zsl", module);
+    const test_step = b.step("test", "Run all unit tests");
 
-    const run_lib_unit_tests = b.addRunArtifact(lib_unit_tests);
-    const test_step = b.step("test", "Run unit tests");
-    test_step.dependOn(&run_lib_unit_tests.step);
+    const meta = b.createModule(.{
+        .root_source_file = b.path("src/meta.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+
+    for (test_modules) |name| {
+        const internal = std.mem.eql(u8, name, "meta");
+        const unit_tests = b.addTest(.{
+            .name = name,
+            .root_module = b.createModule(.{
+                .root_source_file = b.path(b.fmt("test/{s}.zig", .{name})),
+                .target = target,
+                .optimize = optimize,
+                .imports = if (internal) &.{
+                    .{ .name = "meta", .module = meta },
+                } else &.{
+                    .{ .name = "zsl", .module = module },
+                    .{ .name = "testing", .module = testing },
+                },
+            }),
+        });
+
+        const run_unit_tests = b.addRunArtifact(unit_tests);
+        test_step.dependOn(&run_unit_tests.step);
+
+        const module_step = b.step(b.fmt("test-{s}", .{name}), b.fmt("Run the unit tests of the {s} module", .{name}));
+        module_step.dependOn(&run_unit_tests.step);
+    }
 
     // Documentation
     const lib = b.addLibrary(.{
