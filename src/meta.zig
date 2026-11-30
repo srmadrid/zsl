@@ -1,6 +1,233 @@
 //! Namespace for type utilities.
 
+const meta = @This();
+
 const std = @import("std");
+
+/// The contract convention: how types opt into the concepts of zsl.
+pub const contract = @import("meta/contract.zig");
+
+/// The descriptor convention: how zsl recognizes its own types.
+pub const descriptor = @import("meta/descriptor.zig");
+
+/// Returns the child type of a pointer or SIMD vector type, or `T` itself.
+///
+/// ## Arguments
+/// * `T` (`comptime type`): The type.
+///
+/// ## Returns
+/// `type`: The child type of a pointer or SIMD vector type.
+pub fn Child(comptime T: type) type {
+    return switch (comptime @typeInfo(T)) {
+        .pointer => |info| info.child,
+        .vector => |info| info.child,
+        else => T,
+    };
+}
+
+/// Returns `true` if `T` is a one-item (or C) pointer type.
+///
+/// ## Arguments
+/// * `T` (`comptime type`): The type to check.
+///
+/// ## Returns
+/// `bool`: `true` if `T` is a one-item pointer type, `false` otherwise.
+pub fn isPointer(comptime T: type) bool {
+    return comptime switch (@typeInfo(T)) {
+        .pointer => |info| info.size == .one or info.size == .c,
+        else => false,
+    };
+}
+
+/// Returns `true` if `T` is a one-item pointer to mutable memory, the type of
+/// every `...Into` output parameter.
+///
+/// ## Arguments
+/// * `T` (`comptime type`): The type to check.
+///
+/// ## Returns
+/// `bool`: `true` if `T` is a mutable one-item pointer type, `false`
+/// otherwise.
+pub fn isMutablePointer(comptime T: type) bool {
+    return comptime isPointer(T) and !isConstPointer(T);
+}
+
+/// Returns `true` if `T` is a many-item (or C) pointer type.
+///
+/// ## Arguments
+/// * `T` (`comptime type`): The type to check.
+///
+/// ## Returns
+/// `bool`: `true` if `T` is a many-item pointer type, `false` otherwise.
+pub fn isManyItemPointer(comptime T: type) bool {
+    return comptime switch (@typeInfo(T)) {
+        .pointer => |info| info.size == .many or info.size == .c,
+        else => false,
+    };
+}
+
+/// Returns `true` if `T` is a pointer (of any size, slices included) to
+/// constant memory.
+///
+/// ## Arguments
+/// * `T` (`comptime type`): The type to check.
+///
+/// ## Returns
+/// `bool`: `true` if `T` is a pointer type to constant memory, `false`
+/// otherwise.
+pub fn isConstPointer(comptime T: type) bool {
+    return comptime switch (@typeInfo(T)) {
+        .pointer => |info| info.attrs.@"const",
+        else => false,
+    };
+}
+
+/// Returns `true` if `F` is the type of a callable: a function, or a type
+/// declaring an `eval` method. A value of the latter is a closure: it carries
+/// the context of the operation (coefficients, a tape, ...), and `eval`
+/// receives it as its first argument.
+///
+/// ```zig
+/// const Axpby = struct {
+///     a: f64,
+///     b: f64,
+///
+///     pub fn eval(self: Axpby, x: f64, y: f64) f64 {
+///         return self.a * x + self.b * y;
+///     }
+/// };
+/// ```
+///
+/// Every zsl function taking an operation (`array.apply`, ...) accepts both.
+///
+/// ## Arguments
+/// * `F` (`comptime type`): The type to check.
+///
+/// ## Returns
+/// `bool`: `true` if `F` is the type of a callable, `false` otherwise.
+pub fn isCallable(comptime F: type) bool {
+    return comptime switch (@typeInfo(F)) {
+        .@"fn" => true,
+        .pointer => |info| info.size == .one and @typeInfo(info.child) == .@"fn",
+        .@"struct", .@"union", .@"enum", .@"opaque" => @hasDecl(F, "eval") and @typeInfo(@TypeOf(F.eval)) == .@"fn",
+        else => false,
+    };
+}
+
+/// Calls the callable `f` (a function, or a value whose type declares an `eval`
+/// method; see `isCallable`) with the tuple of arguments `args`.
+///
+/// ## Signature
+/// ```zig
+/// meta.call(f: F, args: Args) R
+/// ```
+///
+/// ## Arguments
+/// * `f` (`anytype`): The callable.
+/// * `args` (`anytype`): The tuple of arguments.
+///
+/// ## Returns
+/// `R`: The value the call returns.
+pub inline fn call(f: anytype, args: anytype) @TypeOf(if (@typeInfo(@TypeOf(f)) == .@"fn" or @typeInfo(@TypeOf(f)) == .pointer)
+    @call(.auto, f, args)
+else
+    @call(.auto, @TypeOf(f).eval, .{f} ++ args)) {
+    const F: type = @TypeOf(f);
+
+    comptime if (!isCallable(F))
+        @compileError("zsl.meta.call: f must be a function or a value of a type declaring an `eval` method, got\n\tf: " ++ @typeName(F) ++ "\n");
+
+    if (comptime @typeInfo(F) == .@"fn" or @typeInfo(F) == .pointer)
+        return @call(.auto, f, args)
+    else
+        return @call(.auto, F.eval, .{f} ++ args);
+}
+
+/// The type a struct field holding the callable of type `F` has. `void` for
+/// functions, which are comptime-known and called directly (see `meta.stored`),
+/// and `F` itself for closures.
+///
+/// ## Arguments
+/// * `F` (`comptime type`): The type of the callable.
+///
+/// ## Returns
+/// `type`: The type of the field.
+pub fn Stored(comptime F: type) type {
+    return if (@typeInfo(F) == .@"fn") void else F;
+}
+
+/// Returns the callable `f` as a struct field of type `meta.Stored(@TypeOf(f))`
+/// holds it.
+///
+/// ## Signature
+/// ```zig
+/// meta.stored(f: F) meta.Stored(F)
+/// ```
+///
+/// ## Arguments
+/// * `f` (`anytype`): The callable.
+///
+/// ## Returns
+/// `meta.Stored(@TypeOf(f))`: The value of the field. `{}` for functions, `f`
+/// itself for closures.
+pub inline fn stored(f: anytype) meta.Stored(@TypeOf(f)) {
+    return if (comptime @typeInfo(@TypeOf(f)) == .@"fn") {} else f;
+}
+
+/// The error set of `T` if it is an error union, or the empty error set.
+///
+/// ## Arguments
+/// * `T` (`comptime type`): The type.
+///
+/// ## Returns
+/// `type`: The error set.
+pub fn ErrorSet(comptime T: type) type {
+    return switch (@typeInfo(T)) {
+        .error_union => |info| info.error_set,
+        else => error{},
+    };
+}
+
+/// The payload of `T` if it is an error union, or `T` itself.
+///
+/// ## Arguments
+/// * `T` (`comptime type`): The type.
+///
+/// ## Returns
+/// `type`: The payload.
+pub fn Payload(comptime T: type) type {
+    return switch (@typeInfo(T)) {
+        .error_union => |info| info.payload,
+        else => T,
+    };
+}
+
+/// `E!T`, with `E` the error set of `R` if `R` is an error union, or `T` itself
+/// otherwise. The return type of a function returning `T` that propagates the
+/// errors of a callable returning `R`.
+///
+/// ## Arguments
+/// * `R` (`comptime type`): The return type of the callable.
+/// * `T` (`comptime type`): The type of the value returned.
+///
+/// ## Returns
+/// `type`: The return type.
+pub fn Fallible(comptime R: type, comptime T: type) type {
+    return switch (@typeInfo(R)) {
+        .error_union => |info| info.error_set!T,
+        else => T,
+    };
+}
+
+/// The payload of `result`, an error union whose errors other than
+/// `error.OutOfMemory` cannot occur (e.g., an `init` with the dimensions of a
+/// valid operand), narrowing its error set to `std.mem.Allocator.Error`.
+pub fn onlyOutOfMemory(result: anytype) std.mem.Allocator.Error!meta.Payload(@TypeOf(result)) {
+    return result catch |err| switch (err) {
+        error.OutOfMemory => error.OutOfMemory,
+        else => unreachable,
+    };
+}
 
 const numeric = @import("numeric.zig");
 const matrix = @import("matrix.zig");
@@ -413,9 +640,6 @@ pub fn domain(comptime T: type) Domain {
 }
 
 pub const isSupportedType = @import("meta/type_checks.zig").isSupportedType;
-pub const isPointer = @import("meta/type_checks.zig").isPointer;
-pub const isManyItemPointer = @import("meta/type_checks.zig").isManyItemPointer;
-pub const isConstPointer = @import("meta/type_checks.zig").isConstPointer;
 pub const isSlice = @import("meta/type_checks.zig").isSlice;
 pub const isSimdVector = @import("meta/type_checks.zig").isSimdVector;
 pub const isNumeric = @import("meta/type_checks.zig").isNumeric;
@@ -666,27 +890,6 @@ pub fn diagOf(comptime T: type) ?matrix.Diag {
             .numeric => unreachable,
         },
         else => @compileError("zsl.meta.diagOf: T must be a matrix type, got " ++ @typeName(T)),
-    }
-}
-
-/// Returns the pointer child type of a given pointer type, or the type itself
-/// if the input type is not a pointer.
-///
-/// ## Arguments
-/// * `T` (`comptime type`): The type to get the child type of. Must be a
-///   pointer type.
-///
-/// ## Returns
-/// `type`: The child type of the input pointer type.
-pub fn Child(comptime T: type) type {
-    switch (comptime @typeInfo(T)) {
-        .pointer => |info| {
-            return info.child;
-        },
-        .vector => |info| {
-            return info.child;
-        },
-        else => return T,
     }
 }
 
