@@ -27,6 +27,8 @@ pub fn Complex(comptime N: type) type {
         re: N,
         im: N,
 
+        pub const _descriptor: numeric.Descriptor = .{ .kind = .complex };
+
         // Type signature
         pub const is_numeric = true;
         pub const is_complex = true;

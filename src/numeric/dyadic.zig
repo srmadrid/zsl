@@ -20,6 +20,8 @@ pub fn Dyadic(mantissa_bits: u16, exponent_bits: u16) type {
         exponent: Exponent,
         positive: bool,
 
+        pub const _descriptor: numeric.Descriptor = .{ .kind = .dyadic };
+
         // Type signature
         pub const is_numeric = true;
 

@@ -9,6 +9,25 @@ pub const cf80 = @import("numeric/complex.zig").cf80;
 pub const cf128 = @import("numeric/complex.zig").cf128;
 pub const comptime_complex = @import("numeric/complex.zig").comptime_complex;
 
+pub const Kind = @import("numeric/types.zig").Kind;
+pub const Descriptor = @import("numeric/types.zig").Descriptor;
+pub const descriptorOf = @import("numeric/types.zig").descriptorOf;
+pub const kindOf = @import("numeric/types.zig").kindOf;
+pub const isNumeric = @import("numeric/types.zig").isNumeric;
+pub const isCustom = @import("numeric/types.zig").isCustom;
+pub const isIntegral = @import("numeric/types.zig").isIntegral;
+pub const isReal = @import("numeric/types.zig").isReal;
+pub const isComplex = @import("numeric/types.zig").isComplex;
+pub const isSigned = @import("numeric/types.zig").isSigned;
+pub const isUnsigned = @import("numeric/types.zig").isUnsigned;
+pub const Accumulator = @import("numeric/types.zig").Accumulator;
+pub const suggestVectorLength = @import("numeric/types.zig").suggestVectorLength;
+pub const suggestUnroll = @import("numeric/types.zig").suggestUnroll;
+
+/// The numeric contract (`zsl_numeric`): how custom types become numeric.
+pub const contract = @import("numeric/contract.zig");
+pub const Scalar = contract.Scalar;
+
 // Utilities
 pub const Coerce = @import("numeric/ops.zig").Coerce;
 pub const cast = @import("numeric/ops.zig").cast;
