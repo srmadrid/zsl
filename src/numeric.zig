@@ -36,7 +36,6 @@ pub const bitSize = @import("numeric/ops.zig").bitSize;
 pub const isZero = @import("numeric/ops.zig").isZero;
 pub const isInf = @import("numeric/ops.zig").isInf;
 pub const isNan = @import("numeric/ops.zig").isNan;
-// isPositive?
 
 // Constants
 pub const highest = @import("numeric/constants.zig").highest;
@@ -45,6 +44,8 @@ pub const smallest = @import("numeric/constants.zig").smallest;
 pub const eps = @import("numeric/constants.zig").eps;
 pub const inf = @import("numeric/constants.zig").inf;
 pub const nan = @import("numeric/constants.zig").nan;
+
+// Mathematical constants
 pub const pi = @import("numeric/constants.zig").pi;
 pub const tau = @import("numeric/constants.zig").tau;
 pub const e = @import("numeric/constants.zig").e;
@@ -129,6 +130,10 @@ pub const maxInto = @import("numeric/ops.zig").maxInto;
 pub const Min = @import("numeric/ops.zig").Min;
 pub const min = @import("numeric/ops.zig").min;
 pub const minInto = @import("numeric/ops.zig").minInto;
+
+// Integer functions
+pub const shl = @import("numeric/ops/shift.zig").shl;
+pub const shr = @import("numeric/ops/shift.zig").shr;
 
 // Exponential functions
 pub const Exp = @import("numeric/ops.zig").Exp;
