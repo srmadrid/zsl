@@ -134,6 +134,10 @@ pub const minInto = @import("numeric/ops.zig").minInto;
 // Integer functions
 pub const shl = @import("numeric/ops/shift.zig").shl;
 pub const shr = @import("numeric/ops/shift.zig").shr;
+pub const clz = @import("numeric/ops/clz.zig").clz;
+pub const ctz = @import("numeric/ops/ctz.zig").ctz;
+pub const bitLength = @import("numeric/ops/bitLength.zig").bitLength;
+pub const nextPowerOfTwo = @import("numeric/ops/nextPowerOfTwo.zig").nextPowerOfTwo;
 
 // Exponential functions
 pub const Exp = @import("numeric/ops.zig").Exp;
