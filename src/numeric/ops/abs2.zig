@@ -8,7 +8,7 @@ pub fn Abs2(X: type) type {
 
     switch (comptime meta.numericType(X)) {
         .bool => return X,
-        .int => return numeric.Mul(X, X),
+        .int => return numeric.Abs(X),
         .float => return numeric.Mul(X, X),
         .dyadic => return numeric.Mul(X, X),
         .complex => return numeric.Fma(numeric.Re(X), numeric.Re(X), numeric.Mul(numeric.Im(X), numeric.Im(X))),
@@ -22,6 +22,9 @@ pub fn Abs2(X: type) type {
 }
 
 /// Returns the squared absolute value of a numeric `x`.
+///
+/// The square of a signed integer is computed in the unsigned integer type of
+/// the same number of bits, i.e., with one more bit of room.
 ///
 /// ## Signature
 /// ```zig
@@ -53,7 +56,7 @@ pub fn abs2(x: anytype) numeric.Abs2(@TypeOf(x)) {
 
     switch (comptime meta.numericType(X)) {
         .bool => return x,
-        .int => return numeric.mul(x, x),
+        .int => return numeric.mul(numeric.abs(x), numeric.abs(x)),
         .float => return numeric.mul(x, x),
         .dyadic => return numeric.mul(x, x),
         .complex => return numeric.fma(numeric.re(x), numeric.re(x), numeric.mul(numeric.im(x), numeric.im(x))),

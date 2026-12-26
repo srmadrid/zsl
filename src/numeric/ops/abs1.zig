@@ -8,7 +8,7 @@ pub fn Abs1(X: type) type {
 
     switch (comptime meta.numericType(X)) {
         .bool => return X,
-        .int => return X,
+        .int => return numeric.Abs(X),
         .float => return X,
         .dyadic => return X,
         .complex => return numeric.Add(numeric.Abs(numeric.Re(X)), numeric.Abs(numeric.Im(X))),
@@ -22,6 +22,9 @@ pub fn Abs1(X: type) type {
 }
 
 /// Returns the 1-norm of a numeric `x`.
+///
+/// The 1-norm of a signed integer is an unsigned integer of the same
+/// number of bits, as with `@abs`, so that the one of the lowest integer fits.
 ///
 /// ## Signature
 /// ```zig
@@ -51,13 +54,7 @@ pub fn abs1(x: anytype) numeric.Abs1(@TypeOf(x)) {
 
     switch (comptime meta.numericType(X)) {
         .bool => return x,
-        .int => {
-            if (comptime @TypeOf(x) == comptime_int)
-                return @abs(x);
-
-            return @bitCast(@abs(x));
-        },
-        .float => return @abs(x),
+        .int, .float => return numeric.abs(x),
         .dyadic => return .{
             .mantissa = x.mantissa,
             .exponent = x.exponent,

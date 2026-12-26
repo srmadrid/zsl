@@ -8,7 +8,7 @@ pub fn Abs(X: type) type {
 
     switch (comptime meta.numericType(X)) {
         .bool => return X,
-        .int => return X,
+        .int => return if (X == comptime_int) X else @Int(.unsigned, @typeInfo(X).int.bits),
         .float => return X,
         .dyadic => return X,
         .complex => return numeric.Hypot(numeric.Re(X), numeric.Im(X)),
@@ -22,6 +22,9 @@ pub fn Abs(X: type) type {
 }
 
 /// Returns the absolute value of a numeric `x`.
+///
+/// The absolute value of a signed integer is an unsigned integer of the same
+/// number of bits, as with `@abs`, so that the one of the lowest integer fits.
 ///
 /// ## Signature
 /// ```zig
@@ -51,13 +54,7 @@ pub fn abs(x: anytype) numeric.Abs(@TypeOf(x)) {
 
     switch (comptime meta.numericType(X)) {
         .bool => return x,
-        .int => {
-            if (comptime @TypeOf(x) == comptime_int)
-                return @abs(x);
-
-            return @bitCast(@abs(x));
-        },
-        .float => return @abs(x),
+        .int, .float => return @abs(x),
         .dyadic => return .{
             .mantissa = x.mantissa,
             .exponent = x.exponent,
